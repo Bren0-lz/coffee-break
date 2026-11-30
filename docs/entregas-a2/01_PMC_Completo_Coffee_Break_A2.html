@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Model Canvas — Coffee Break (Avaliação A2)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #e5e7eb;
+    color: #111827;
+    padding: 24px;
+    line-height: 1.45;
+  }
+  .sheet {
+    max-width: 1380px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #9ca3af;
+    padding: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .doc-header {
+    border: 1px solid #1f2937;
+    margin-bottom: 18px;
+  }
+  .doc-header-top {
+    background: #1f2937;
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .doc-header-top h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+  .doc-header-top span { font-size: 12px; color: #d1d5db; }
+  .doc-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #f9fafb;
+    border-top: 1px solid #1f2937;
+    font-size: 12px;
+  }
+  .doc-meta div {
+    padding: 8px 12px;
+    border-right: 1px solid #d1d5db;
+  }
+  .doc-meta div:last-child { border-right: none; }
+
+  .canvas-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-top: 2px solid #1f2937;
+    border-left: 2px solid #1f2937;
+    margin-bottom: 24px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid #1f2937;
+  }
+  .col-header {
+    background: #374151;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    padding: 6px;
+    border-bottom: 1px solid #1f2937;
+    text-transform: uppercase;
+  }
+  .block {
+    padding: 12px;
+    border-bottom: 2px solid #1f2937;
+    flex: 1;
+    font-size: 12px;
+  }
+  .block h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1f2937;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #d1d5db;
+  }
+  .block ul { padding-left: 16px; }
+  .block li { margin-bottom: 5px; }
+
+  .sec-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 20px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1f2937;
+    text-transform: uppercase;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    background: #1f2937;
+    color: #ffffff;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #1f2937;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  @media (max-width: 1024px) {
+    .canvas-grid, .doc-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="doc-header">
+    <div class="doc-header-top">
+      <h1>PROJECT MODEL CANVAS — PROJETO COFFEE BREAK (AVALIAÇÃO A2)</h1>
+      <span>Código: GP-A2-PMC-01 | Versão: 1.2 | Data: 17/11/2026</span>
+    </div>
+    <div class="doc-meta">
+      <div><strong>Curso:</strong> Engenharia de Computação (IFF)</div>
+      <div><strong>Disciplina:</strong> Gestão de Projetos (2026/2)</div>
+      <div><strong>Diretor e Dev Core:</strong> Breno Luiz</div>
+      <div><strong>Pitch Técnico:</strong> App Android de controle de foco com bloqueio seletivo, tolerância de 5s e gamificação em cafeteria virtual.</div>
+    </div>
+  </div>
+
+  <div class="canvas-grid">
+    <!-- Coluna 1: POR QUE -->
+    <div class="col">
+      <div class="col-header">1. Por Quê?</div>
+      <div class="block">
+        <h3>Justificativas (Passado)</h3>
+        <ul>
+          <li>Levantamento empírico (n = 14, nov./2026) indica que <strong>85,7%</strong> usam o smartphone de 2h a &gt;6h/dia e <strong>71,4%</strong> acionam o aparelho de 11 a &gt;60 vezes/dia sem motivo específico.</li>
+          <li><strong>92,9%</strong> verificam o celular em aulas, reuniões ou estudos e <strong>92,9%</strong> apontam perda de produtividade.</li>
+          <li><strong>85,7%</strong> levam de 1 a &gt;15 min para retomar a concentração após cada interrupção.</li>
+          <li>Principais fontes de dispersão: <strong>Redes Sociais (78,6%)</strong> e <strong>Vídeos Curtos (50,0%)</strong>.</li>
+          <li>Controles passivos como "Não Perturbe" (já usado por 64,3%) não contêm o desbloqueio por hábito reflexo.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Objetivo SMART</h3>
+        <p>Desenvolver e validar, até <strong>07/12/2026</strong>, um protótipo funcional (MVP) para Android do aplicativo Coffee Break, com bloqueio seletivo de aplicativos, lista de exceções, tolerância de 5s contra reflexo, progressão de cafeteria virtual e histórico local, com orçamento de <strong>R$ 0,00</strong>.</p>
+      </div>
+      <div class="block">
+        <h3>Benefícios (Futuro)</h3>
+        <ul>
+          <li>Redução das interrupções durante blocos de estudo e desenvolvimento.</li>
+          <li>Mitigação do tempo perdido em alternância de contexto (5 a 15 min por distração evitada).</li>
+          <li>Manutenção segura de canais de trabalho/suporte e contatos de emergência via Whitelist.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Coluna 2: O QUE -->
+    <div class="col">
+      <div class="col-header">2. O Quê?</div>
+      <div class="block" style="flex:0.4;">
+        <h3>Produto</h3>
+        <p>Aplicativo mobile para plataforma <strong>Android</strong> (Coffee Break — versão MVP acadêmico) com persistência local em banco de dados SQLite/Room.</p>
+      </div>
+      <div class="block" style="flex:1.6;">
+        <h3>Requisitos Técnicos</h3>
+        <ul>
+          <li><strong>RF01:</strong> Temporizador configurável (25/5 min, 45/10 min ou personalizado).</li>
+          <li><strong>RF02:</strong> Bloqueio temporário com atalhos rápidos para Redes Sociais e Vídeos Curtos.</li>
+          <li><strong>RF03:</strong> Lista de exceções (Whitelist) para trabalho/suporte técnico e família.</li>
+          <li><strong>RF04:</strong> Alerta de tolerância de 5 segundos ao detectar abertura involuntária de app restrito.</li>
+          <li><strong>RF05:</strong> Sistema de moedas/grãos e evolução visual da cafeteria virtual.</li>
+          <li><strong>RF06:</strong> Histórico local de sessões e interrupções evitadas.</li>
+          <li><strong>RNF01:</strong> Operação 100% offline e baixo consumo de recursos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Coluna 3: QUEM -->
+    <div class="col">
+      <div class="col-header">3. Quem?</div>
+      <div class="block">
+        <h3>Stakeholders e Fatores Externos</h3>
+        <ul>
+          <li><strong>Usuários finais:</strong> Estudantes universitários e profissionais em atividades de foco ou suporte técnico.</li>
+          <li><strong>Avaliador / Patrocinador:</strong> Professor da disciplina de Gestão de Projetos.</li>
+          <li><strong>Fator externo:</strong> Permissões de sistema do Android (UsageStatsManager e Overlay).</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Equipe e Funções</h3>
+        <ul>
+          <li><strong>Breno Luiz Silva do Carmo:</strong> Diretor do Projeto e Desenvolvedor Core Android (Arquitetura, serviço de bloqueio, regra de 5s, Whitelist e banco local).</li>
+          <li><strong>Pablo Fernandes de Oliveira Amorim:</strong> Desenvolvedor Front-End e Lógica de Gamificação (Telas, temporizador, moedas e loja).</li>
+          <li><strong>Bernardo Ferreira Laviola Branco:</strong> Designer de UI/UX e Ilustrador de Assets (Wireframes, Figma e ativos visuais).</li>
+          <li><strong>João Victor de Azevedo Coqui:</strong> Analista de Qualidade (QA), Pesquisa UX e Documentação.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Coluna 4: COMO -->
+    <div class="col">
+      <div class="col-header">4. Como?</div>
+      <div class="block">
+        <h3>Premissas</h3>
+        <ul>
+          <li>Dedicação média de 6 a 8h semanais por integrante.</li>
+          <li>Uso exclusivo de ferramentas gratuitas (Android Studio, VS Code, Figma Educacional, Git).</li>
+          <li>Concessão manual de permissões de monitoramento pelo usuário no onboarding.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Grupo de Entregas (EAP)</h3>
+        <ul>
+          <li><strong>1.0:</strong> Iniciação (PMC, TAP, Atas e Pesquisa n = 14).</li>
+          <li><strong>2.0:</strong> Planejamento e UI/UX (EAP, Gantt, Design Thinking e Figma).</li>
+          <li><strong>3.0:</strong> Núcleo Android (Banco local, Bloqueio, Regra de 5s e Whitelist).</li>
+          <li><strong>4.0:</strong> Front-End e Gamificação (Cafeteria, Loja e Histórico).</li>
+          <li><strong>5.0:</strong> Testes, Validação de Conceito e Entrega Final A2.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Restrições</h3>
+        <ul>
+          <li>Prazo limite improrrogável: <strong>07/12/2026</strong>.</li>
+          <li>Orçamento: <strong>R$ 0,00</strong>.</li>
+          <li>Escopo restrito à plataforma Android, sem servidores externos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Coluna 5: QUANDO E QUANTO -->
+    <div class="col">
+      <div class="col-header">5. Quando e Quanto?</div>
+      <div class="block">
+        <h3>Riscos Identificados</h3>
+        <ul>
+          <li><strong>R01 (Alto):</strong> Encerramento do serviço em segundo plano pelo Android (Mitigação: uso de Foreground Service).</li>
+          <li><strong>R02 (Alto):</strong> Sobrecarga acadêmica no fim do semestre (Mitigação: priorização MoSCoW e divisão entre Breno Luiz e Pablo Fernandes).</li>
+          <li><strong>R03 (Médio):</strong> Atraso em ativos gráficos (Mitigação: uso de bibliotecas vetoriais abertas).</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Linha do Tempo (8 Semanas)</h3>
+        <ul>
+          <li><strong>M1 (26/10):</strong> TAP, PMC e Kick-off [Concluído].</li>
+          <li><strong>M2 (06/11):</strong> Pesquisa (n = 14) e EAP [Concluído].</li>
+          <li><strong>M3 (17/11):</strong> Design Thinking e Wireframes [Concluído].</li>
+          <li><strong>M4 (27/11):</strong> Bloqueio Android + Gamificação.</li>
+          <li><strong>M5 (07/12):</strong> Testes finais e Entrega A2.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Custos</h3>
+        <ul>
+          <li><strong>Custo financeiro:</strong> R$ 0,00.</li>
+          <li><strong>Esforço técnico:</strong> 160 horas-aula acumuladas pela equipe.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">Anexo Empírico: Consolidação da Pesquisa de Hábitos (RespostasPesquisa.csv, n = 14)</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Indicador Levantado (03/11/2026 a 06/11/2026)</th>
+        <th>Distribuição na Amostra (n = 14)</th>
+        <th>Repercussão no Projeto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Tempo diário de uso do smartphone</td>
+        <td>85,7% (12/14) utilizam entre 2h e mais de 6h/dia (42,9% acima de 4h/dia).</td>
+        <td>Fundamenta a relevância do problema no bloco de Justificativas.</td>
+      </tr>
+      <tr>
+        <td>Acionamentos diários sem motivo específico</td>
+        <td>71,4% (10/14) pegam o celular de 11 a mais de 60 vezes/dia; 50% ao acordar.</td>
+        <td>Origina o requisito RF04 (janela de tolerância de 5s contra reflexo).</td>
+      </tr>
+      <tr>
+        <td>Categorias de aplicativos de maior dispersão</td>
+        <td>Redes Sociais (78,6%), Vídeos Curtos (50,0%) e Mensagens (35,7%).</td>
+        <td>Origina o requisito RF02 (seletores rápidos por categoria).</td>
+      </tr>
+      <tr>
+        <td>Perda de foco em estudos e tempo de retomada</td>
+        <td>92,9% distraem-se em aulas/estudos; 85,7% levam de 1 a &gt;15 min para retomar o foco.</td>
+        <td>Fundamenta as métricas do histórico local (RF06).</td>
+      </tr>
+      <tr>
+        <td>Limitação de controles passivos e chamados de trabalho</td>
+        <td>64,3% já usam "Não Perturbe"; relato qualitativo aponta interrupções por chamados de suporte.</td>
+        <td>Valida o requisito RF03 (Whitelist para canais de trabalho e emergência).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
