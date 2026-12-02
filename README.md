@@ -6,6 +6,23 @@ Repositório oficial de documentação gerencial, pesquisa empírica, concepçã
 
 ---
 
+## Aplicativo Android
+
+A primeira versão jogável está em [mobile/](mobile/). Escolha uma sessão de 15, 25, 50, 90 ou 120 minutos. Cada minuto completo rende 1 XP e 2 Coffee Coins, inclusive quando você encerra a sessão antes do prazo. Ao terminar, você pode iniciar uma pausa de 5 minutos. Na loja, 50 moedas transformam o carrinho em um café de esquina. Outras 150 desbloqueiam a varanda.
+
+O SQLite guarda as sessões e as compras no aparelho. Ao reabrir o app, o temporizador usa o horário final salvo para retomar ou concluir a sessão. O histórico mostra os últimos sete dias. Em uma compilação nativa, é possível silenciar interrupções e fixar a cafeteria durante o foco. **Fechar cafeteria** encerra a sessão e libera essas proteções. [Especificação da proteção de foco](docs/protecao-de-foco.md)
+
+Para desenvolver, use Node.js 22.13+ e um aparelho ou emulador Android com o SDK configurado. Na raiz do repositório, execute:
+
+```bash
+cd mobile
+npm ci
+npm test
+npm run android
+```
+
+Para testar uma compilação autônoma com o JavaScript e as imagens incluídos no aplicativo, execute `npm run android -- --variant release`.
+
 ## 👥 Equipe do Projeto
 
 | Integrante | Papel no Projeto | Responsabilidades Principais | Contato Institucional |

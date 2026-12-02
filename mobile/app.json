@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Coffee Break",
+    "slug": "coffee-break",
+    "version": "0.1.0",
+    "platforms": [
+      "android"
+    ],
+    "android": {
+      "package": "br.edu.iff.coffeebreak",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "icon": "./assets/icon.png",
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}

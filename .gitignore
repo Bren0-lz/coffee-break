@@ -4,3 +4,10 @@ __pycache__/
 venv/
 .DS_Store
 ~$*
+
+# Expo e projeto Android gerado pelo prebuild
+mobile/node_modules/
+mobile/.expo/
+mobile/android/
+mobile/dist/
+mobile/modules/*/android/build/
