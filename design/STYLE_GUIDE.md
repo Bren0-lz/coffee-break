@@ -14,12 +14,13 @@
 - **Telas 04 e 05 — Loja da Vila e Histórico Local:** [`references/04_ui_loja_e_historico.jpg`](references/04_ui_loja_e_historico.jpg)
 
 ### Sprites Isolados em PNG Transparente (`design/assets/stations/`)
-- `espresso_pavilion.png` — Pavilhão de Espresso (estação central com barista)
+- `espresso_pavilion.png` — Pavilhão de Espresso com deck para o barista animado
 - `coffee_roastery.png` — Torrefação Artesanal com sacos de grãos
 - `bakery_stall.png` — Confeitaria com croissants, bolo e varal de luzes
 - `coffee_garden.png` — Horta de Café com arbustos e cerejas de café
-- `reading_patio.png` — Pátio de Leitura ao ar livre com visitantes e lampiões
-- `cozy_tree.png` — Árvore aquarelada para moldura da clareira
+- `reading_patio.png` — Pátio de Leitura com mesas e lampiões
+- `reading_bench.png` — Banco independente com orientação e ocupação
+- `cozy_tree.png` — Árvore de Descanso onde os clientes fazem uma pausa após o pedido
 
 ---
 

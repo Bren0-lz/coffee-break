@@ -51,13 +51,13 @@ A análise da captura de tela real e dos logs de requisição (`GET /prototype/`
 | Camada | Conteúdo | Comportamento |
 | :--- | :--- | :--- |
 | **Layer 0 — Terreno** | Mapa base aquarelado (`1200×1200`) com clareira, grama texturizada, caminhos e iluminação solar | Move e escala junto com a câmera |
-| **Layer 1 — Lotes & Sombras** | Sombras suaves de contato + terrenos vazios com plaquinha `+` | Clicáveis para pré-visualização de expansão futura |
+| **Layer 1 — Lotes & Sombras** | Sombras suaves de contato + terrenos vazios com plaquinha `+` | Permitem instalar Bancos ou abrir uma estação pelo seletor de estágio |
 | **Layer 2 — Estações & Árvores** | Sprites PNG transparentes (`espresso_pavilion`, `coffee_roastery`, `bakery_stall`, `coffee_garden`, `reading_patio`, `cozy_tree`) ordenados por profundidade Y | Hover/toque com *squash & stretch* suave; visibilidade condicionada ao **Estágio 1 / 2 / 3** |
 | **Layer 3 — Vida Diegética** | Partículas leves em CSS/Canvas: vapor subindo, folhas suaves ao vento e onomatopeias (`FSHHH`, `CRUNCH`) posicionadas exatamente sobre a chaminé/máquina de cada sprite | Animação contínua de baixa frequência (calma) |
 | **Layer 4 — HUD Flutuante** | Topo (Nível/XP + Moedas), Controles discretos e Base (Dock + Botão `Foco`) | Fixada **dentro do container da viewport**, nunca estourando as bordas |
 
 ### 3.3. Câmera (Pan & Zoom estilo *Cats & Soup* / *Clash of Clans*)
-- **Estado inicial enquadrado:** A câmera inicia centralizada no **Pavilhão de Espresso** com zoom calculado dinamicamente pelo tamanho da tela (`scale` inicial que preenche a tela sem mostrar borda vazia).
+- **Enquadramento inicial.** A escala se adapta ao tamanho da tela para mostrar o Pátio, as estações ativas e os lotes.
 - **Pan (arrastar):** Mouse e toque (`pointer events`) com inércia leve e *clamping* rigoroso para nunca arrastar para fora do mapa.
 - **Zoom:** Roda do mouse, gestos de pinça (*pinch-to-zoom* com 2 dedos) e botões discretos `+` / `−` / `⌖` dentro da área segura.
 
@@ -78,10 +78,11 @@ A análise da captura de tela real e dos logs de requisição (`GET /prototype/`
 
 ## 5. Progressão Visual dos 3 Estágios (`RF05`)
 
-Para validar visualmente o requisito de evolução da cafeteria sem implementar ainda a lógica completa de compras/upgrades:
-- **Estágio 1 (Cafeteria Inicial):** Pavilhão de Espresso + Horta de Café + 4 terrenos de expansão vazios com plaquinha `+`.
-- **Estágio 2 (Cafeteria Artesanal):** + Torrefação + Pátio de Leitura + 2 terrenos de expansão.
-- **Estágio 3 (Vila do Café Completa):** + Confeitaria com varal de luzes + todos os caminhos e decoração de jardim ativos.
+- **Estágio 1.** Pavilhão, Horta, Árvore de Descanso e dois Bancos no Pátio.
+- **Estágio 2.** Torrefação e um terceiro Banco no Pátio.
+- **Estágio 3.** Confeitaria e um quarto Banco no Pátio.
+
+Os lotes Norte e Sul permitem instalar um Banco adicional por lote durante a prévia.
 
 Um seletor discreto de preview (ex.: dentro do modal `Construir` ou no cabeçalho de teste) permite alternar entre os 3 estágios instantaneamente para inspeção da equipe e para o **Teste de Conceito (Etapa 5)**.
 
