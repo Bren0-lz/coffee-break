@@ -1,0 +1,62 @@
+/* Coffee Break — Cozy Storybook Design Tokens (referência: Cats & Soup) */
+
+:root {
+  /* Ink & Outlines (nunca usar #000000 puro) */
+  --ink-outline: #4A3528;
+  --ink-primary: #4A3528;
+  --ink-secondary: #7C5E4A;
+  --ink-muted: #A58A76;
+
+  /* Surfaces */
+  --surface-cream: #FAF3E8;
+  --surface-cream-warm: #F4E7D3;
+  --surface-parchment: #EFE0C8;
+  --surface-wood-light: #D6A87C;
+  --surface-wood-mid: #B98356;
+  --surface-wood-dark: #8B5E3C;
+
+  /* Accents */
+  --accent-caramel: #C88A4B;
+  --accent-caramel-hover: #B7793B;
+  --accent-terracotta: #CF7654;
+  --accent-terracotta-soft: #E8A084;
+  --accent-honey: #E8B954;
+  --accent-sage: #8FB387;
+  --accent-sage-light: #B5CFA4;
+  --accent-sage-deep: #668A62;
+
+  /* World — Day */
+  --world-grass-light: #C5D89D;
+  --world-grass-mid: #A8C482;
+  --world-grass-shadow: #88A667;
+  --world-sunlight: #FFF4C7;
+  --world-stone: #D9CEBC;
+  --world-lamp-glow: #FFE299;
+
+  /* Semantic */
+  --semantic-xp: #7FB069;
+  --semantic-coin: #F2C14E;
+  --semantic-focus: #C88A4B;
+  --semantic-block: #CF7654;
+  --semantic-safe: #7EA878;
+
+  /* Typography */
+  --font-display: 'Fredoka', 'Nunito', 'Quicksand', sans-serif;
+  --font-body: 'Nunito', 'Quicksand', system-ui, sans-serif;
+
+  /* Borders & Radii */
+  --border-thin: 1.5px solid var(--ink-outline);
+  --border-std: 2.5px solid var(--ink-outline);
+  --radius-pill: 999px;
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+  --radius-btn: 20px;
+
+  /* Shadows */
+  --shadow-hud: 0 3px 0 rgba(74, 53, 40, 0.18), 0 8px 18px rgba(74, 53, 40, 0.12);
+  --shadow-btn: 0 4px 0 #7C4E29;
+  --shadow-btn-active: 0 1px 0 #7C4E29;
+
+  /* Motion */
+  --ease-cozy: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
