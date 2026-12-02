@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
+const { createFocusSession } = require('../src/focus-session');
 const { openGame, focusedMinutes, MINUTE } = require('../src/game');
 
 function connection(t) {
@@ -93,4 +94,59 @@ test('histórico usa sete dias do calendário local e preserva o saldo anterior'
   assert.equal(state.xp, 30);
   assert.equal(state.history.length, 1);
   assert.equal(state.history[0].started, oldest);
+});
+
+test('proteções usam o ID e o prazo salvos e são liberadas no fim da sessão', async t => {
+  const game = openGame(connection(t));
+  const calls = [];
+  const focus = createFocusSession(game, {
+    async start(id, deadline, silence, pin) {
+      calls.push(['start', id, deadline, silence, pin, game.snapshot(start).last?.id]);
+    },
+    async reconcile(id) { calls.push(['reconcile', id]); },
+  }, () => {});
+  const options = { silence: true, pin: true };
+  const { last } = focus.start(25, start, options);
+  focus.start(25, start + MINUTE, options);
+  const end = focus.refresh(start + 25 * MINUTE);
+  assert.equal(end.xp, 25);
+  assert.deepEqual(calls, [
+    ['start', last.id, start + 25 * MINUTE, true, true, last.id],
+    ['reconcile', last.id],
+    ['reconcile', null],
+  ]);
+});
+
+test('uma resposta antiga do Android não volta a exibir proteção após o fechamento', async t => {
+  const game = openGame(connection(t));
+  let finishStart;
+  const reported = [];
+  const focus = createFocusSession(game, {
+    start: () => new Promise(resolve => { finishStart = resolve; }),
+    reconcile: async () => ({ pinActive: false }),
+  }, status => reported.push(status));
+
+  const { last } = focus.start(15, start, { silence: false, pin: true });
+  game.close(last.id, start + MINUTE);
+  focus.refresh(start + MINUTE);
+  finishStart({ pinActive: true });
+  await Promise.resolve();
+
+  assert.deepEqual(reported, [{ pinActive: false }]);
+});
+
+test('uma falha do módulo mantém o relógio e pode ser recuperada na próxima consulta', async t => {
+  const game = openGame(connection(t));
+  const reported = [];
+  const focus = createFocusSession(game, {
+    async start() { throw new Error('Serviço indisponível'); },
+    async reconcile() { return { silenceActive: false }; },
+  }, status => reported.push(status));
+
+  const { last } = focus.start(15, start, { silence: true, pin: false });
+  await Promise.resolve();
+  assert.equal(game.snapshot(start).last.id, last.id);
+  assert.deepEqual(reported, [{ failed: true }]);
+  await focus.reconcile();
+  assert.deepEqual(reported.at(-1), { silenceActive: false });
 });

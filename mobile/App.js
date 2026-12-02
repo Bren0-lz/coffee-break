@@ -3,6 +3,7 @@ import { Alert, AppState, BackHandler, Image, Pressable, ScrollView, StatusBar, 
 import { requireOptionalNativeModule } from 'expo';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { openDatabaseSync } from 'expo-sqlite';
+import { createFocusSession } from './src/focus-session';
 import { CAFES, focusedMinutes, openGame, PRESETS } from './src/game';
 
 const protection = requireOptionalNativeModule('CoffeeBreakFocusProtection');
@@ -157,28 +158,24 @@ function GameScreen({ game }) {
   const [tab, setTab] = useState(tabs[0]);
   const [status, setStatus] = useState({});
   const [choices, setChoices] = useState({ silence: false, pin: false });
-  const checkProtection = useCallback(result => {
-    result?.then(setStatus).catch(() => setStatus({ failed: true }));
-  }, []);
+  const [focusSession] = useState(() => createFocusSession(game, protection, setStatus));
   const refresh = useCallback(() => {
     const time = Date.now();
-    const next = game.snapshot(time);
-    setState(next);
+    setState(focusSession.refresh(time));
     setNow(time);
-    const last = next.last;
-    checkProtection(protection?.reconcile(last?.kind === 'focus' && last.ended === null ? last.id : null));
-  }, [checkProtection, game]);
+  }, [focusSession]);
   function apply(action) {
     try { action(); refresh(); }
     catch { Alert.alert('Falha ao salvar no aparelho', 'Tente novamente.'); }
   }
   function startFocus(minutes) {
-    apply(() => {
-      const session = game.start('focus', minutes, Date.now());
-      if (session && (choices.silence || choices.pin)) {
-        checkProtection(protection?.start(session.id, session.deadline, choices.silence, choices.pin));
-      }
-    });
+    try {
+      const time = Date.now();
+      setState(focusSession.start(minutes, time, choices));
+      setNow(time);
+    } catch {
+      Alert.alert('Falha ao salvar no aparelho', 'Tente novamente.');
+    }
   }
   const deadline = state.last?.ended === null ? state.last.deadline : null;
   const pinned = status.pinActive || status.kioskActive;
@@ -198,12 +195,12 @@ function GameScreen({ game }) {
         setNow(time);
         if (activeFocusId !== null && time - lastChecked >= 1500) {
           lastChecked = time;
-          checkProtection(protection?.reconcile(activeFocusId));
+          focusSession.reconcile();
         }
       }
     }, 500);
     return () => clearInterval(timer);
-  }, [checkProtection, deadline, refresh, state.last?.id, state.last?.kind]);
+  }, [deadline, focusSession, refresh, state.last?.id, state.last?.kind]);
   useEffect(() => {
     if (!pinned) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
