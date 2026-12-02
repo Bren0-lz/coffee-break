@@ -5,10 +5,21 @@
 
 ---
 
-## 1. Referências Visuais Geradas
+## 1. Referências Visuais e Assets Gerados
 
-- **Conceito Principal (Mapa Vivo Navegável — Vila do Café):** [`references/02_mapa_vivo_vila_do_cafe.jpg`](references/02_mapa_vivo_vila_do_cafe.jpg)
-- **Estudo Complementar (Interior da Cafeteria / Tela Focada):** [`references/01_tela_interna_cafeteria.jpg`](references/01_tela_interna_cafeteria.jpg)
+### Referências de Telas
+- **Tela 01 — Mapa Vivo Navegável (Vila do Café):** [`references/02_mapa_vivo_vila_do_cafe.jpg`](references/02_mapa_vivo_vila_do_cafe.jpg)
+- **Estudo Complementar (Interior da Cafeteria):** [`references/01_tela_interna_cafeteria.jpg`](references/01_tela_interna_cafeteria.jpg)
+- **Telas 02 e 03 — Bloqueio/Whitelist e Barreira de 5s:** [`references/03_ui_bloqueio_e_alerta_5s.jpg`](references/03_ui_bloqueio_e_alerta_5s.jpg)
+- **Telas 04 e 05 — Loja da Vila e Histórico Local:** [`references/04_ui_loja_e_historico.jpg`](references/04_ui_loja_e_historico.jpg)
+
+### Sprites Isolados em PNG Transparente (`design/assets/stations/`)
+- `espresso_pavilion.png` — Pavilhão de Espresso (estação central com barista)
+- `coffee_roastery.png` — Torrefação Artesanal com sacos de grãos
+- `bakery_stall.png` — Confeitaria com croissants, bolo e varal de luzes
+- `coffee_garden.png` — Horta de Café com arbustos e cerejas de café
+- `reading_patio.png` — Pátio de Leitura ao ar livre com visitantes e lampiões
+- `cozy_tree.png` — Árvore aquarelada para moldura da clareira
 
 ---
 
