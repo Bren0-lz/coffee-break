@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coffee Break — Vila do Café (Protótipo de Estilo Cozy)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink-outline: #4A3528;
+      --ink-primary: #4A3528;
+      --ink-secondary: #7C5E4A;
+      --ink-muted: #A58A76;
+      --surface-cream: #FAF3E8;
+      --surface-cream-warm: #F4E7D3;
+      --surface-parchment: #EFE0C8;
+      --surface-wood-light: #D6A87C;
+      --surface-wood-mid: #B98356;
+      --accent-caramel: #C88A4B;
+      --accent-caramel-hover: #B7793B;
+      --accent-terracotta: #CF7654;
+      --accent-sage: #8FB387;
+      --semantic-xp: #7FB069;
+      --semantic-coin: #F2C14E;
+      --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+      --ease-cozy: cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #A8C482;
+      font-family: var(--font-body);
+      color: var(--ink-primary);
+    }
+
+    /* Viewport do Mapa Vivo */
+    #world-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background: radial-gradient(circle at 75% 15%, #D8E6AE 0%, #B3CE8A 48%, #92B26F 100%);
+      transition: filter 0.8s ease, background 0.8s ease;
+    }
+
+    #world-viewport:active {
+      cursor: grabbing;
+    }
+
+    body.night-mode #world-viewport {
+      background: radial-gradient(circle at 75% 15%, #475852 0%, #344446 52%, #243038 100%);
+    }
+
+    /* Textura sutil de papel aquarela sobre toda a tela */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.055;
+      background-image: radial-gradient(#4A3528 0.65px, transparent 0.65px);
+      background-size: 6px 6px;
+      mix-blend-mode: multiply;
+    }
+
+    /* Camada transformável (Pan + Zoom) */
+    #world-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1100px;
+      height: 1100px;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #village-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Animações orgânicas do mundo */
+    @keyframes floatSteam {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      25% { opacity: 0.85; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(-28px) scale(1.18); opacity: 0; }
+    }
+
+    @keyframes floatOnomatopoeia {
+      0%, 100% { transform: translateY(0) rotate(-4deg); opacity: 0.35; }
+      45% { transform: translateY(-10px) rotate(2deg); opacity: 0.95; }
+      75% { transform: translateY(-14px) rotate(-1deg); opacity: 0.7; }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes swayTree {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+
+    @keyframes lampPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.92; transform: scale(1.08); }
+    }
+
+    @keyframes fireflyFloat {
+      0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+      50% { transform: translate(12px, -16px); opacity: 0.95; }
+    }
+
+    .steam-1 { animation: floatSteam 3.2s ease-in-out infinite; }
+    .steam-2 { animation: floatSteam 3.8s ease-in-out 1.1s infinite; }
+    .steam-3 { animation: floatSteam 3.5s ease-in-out 2.0s infinite; }
+
+    .onomatopoeia {
+      font-family: var(--font-display);
+      font-weight: 700;
+      fill: var(--ink-outline);
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      animation: floatOnomatopoeia 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .onomatopoeia.delay { animation-delay: 1.5s; }
+
+    .bob-slow { animation: gentleBob 2.6s ease-in-out infinite; }
+    .bob-alt { animation: gentleBob 3.1s ease-in-out 0.8s infinite; }
+
+    .tree-sway {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: swayTree 5.4s ease-in-out infinite;
+    }
+
+    .tree-sway.alt { animation-delay: 1.9s; animation-duration: 6.2s; }
+
+    .station-group {
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-cozy), filter 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    .station-group:hover {
+      filter: drop-shadow(0 8px 12px rgba(74, 53, 40, 0.22));
+    }
+
+    .station-group:active {
+      transform: scale(0.97);
+    }
+
+    /* Iluminação noturna */
+    .night-veil {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    body.night-mode .night-veil {
+      opacity: 0.44;
+    }
+
+    .lamp-glow {
+      opacity: 0.28;
+      transition: opacity 0.8s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    body.night-mode .lamp-glow {
+      opacity: 0.92;
+      animation: lampPulse 3.2s ease-in-out infinite;
+    }
+
+    .fireflies {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    body.night-mode .fireflies {
+      opacity: 1;
+    }
+
+    .firefly {
+      animation: fireflyFloat 4.2s ease-in-out infinite;
+    }
+
+    .firefly.f2 { animation-delay: 1.3s; animation-duration: 5.1s; }
+    .firefly.f3 { animation-delay: 2.4s; animation-duration: 3.9s; }
+
+    .focus-aura {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    body.focus-running .focus-aura {
+      opacity: 0.65;
+      animation: lampPulse 2.4s ease-in-out infinite;
+    }
+
+    /* HUD Flutuante Superior */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--surface-cream);
+      border: 2.5px solid var(--ink-outline);
+      border-radius: 22px;
+      padding: 8px 14px;
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18), 0 8px 18px rgba(74, 53, 40, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .village-badge {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 8px 15px;
+    }
+
+    .village-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .xp-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .xp-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--semantic-xp);
+    }
+
+    .xp-track {
+      width: 112px;
+      height: 10px;
+      background: var(--surface-parchment);
+      border: 1.8px solid var(--ink-outline);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      width: 68%;
+      height: 100%;
+      background: linear-gradient(90deg, #8FC277, #7FB069);
+      border-radius: 999px;
+      transition: width 0.5s var(--ease-cozy);
+    }
+
+    .hud-right-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .coin-badge {
+      padding: 7px 14px 7px 10px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .coin-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFE082, #F2C14E 65%, #D99B26);
+      border: 2px solid var(--ink-outline);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+
+    .quick-toggles {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .mini-round-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface-cream);
+      border: 2.2px solid var(--ink-outline);
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--ink-primary);
+      transition: transform 0.16s var(--ease-cozy), background 0.2s;
+    }
+
+    .mini-round-btn:active {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    .mini-round-btn.active {
+      background: #FFE8B6;
+    }
+
+    /* Controles discretos de zoom */
+    .zoom-controls {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Dica inicial de navegação */
+    .nav-hint {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      background: rgba(250, 243, 232, 0.92);
+      border: 1.8px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      white-space: nowrap;
+    }
+
+    .nav-hint.hidden { opacity: 0; }
+
+    /* HUD Flutuante Inferior */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-bottom-inner {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dock-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface-cream);
+      border: 2.5px solid var(--ink-outline);
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.22), 0 6px 14px rgba(74, 53, 40, 0.14);
+      display: grid;
+      place-items: center;
+      transition: transform 0.18s var(--ease-cozy), background 0.2s;
+    }
+
+    .dock-item:active .dock-circle {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    .dock-label {
+      background: rgba(250, 243, 232, 0.9);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(74, 53, 40, 0.25);
+      line-height: 1.3;
+    }
+
+    .focus-cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .focus-cta {
+      background: linear-gradient(180deg, #D59858 0%, #C28243 100%);
+      color: #FFFDF8;
+      border: 2.5px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 0 #7C4E29, 0 8px 18px rgba(74, 53, 40, 0.2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s var(--ease-cozy), box-shadow 0.15s ease, background 0.2s;
+      white-space: nowrap;
+    }
+
+    .focus-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7C4E29;
+    }
+
+    .focus-cta.running {
+      background: linear-gradient(180deg, #D98260 0%, #C46B49 100%);
+      box-shadow: 0 4px 0 #82402A, 0 8px 18px rgba(74, 53, 40, 0.22);
+    }
+
+    .sim-5s-chip {
+      background: var(--surface-cream);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-terracotta);
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.18);
+      display: none;
+    }
+
+    body.focus-running .sim-5s-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Folhas Inferiores / Modais Cozy */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 53, 40, 0.28);
+      backdrop-filter: blur(2px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cozy-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface-cream);
+      border: 2.5px solid var(--ink-outline);
+      border-radius: 28px;
+      padding: 18px 20px 20px;
+      box-shadow: 0 6px 0 rgba(74, 53, 40, 0.18), 0 18px 36px rgba(74, 53, 40, 0.22);
+      transform: translateY(30px) scale(0.98);
+      transition: transform 0.28s var(--ease-cozy);
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .sheet-backdrop.open .cozy-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-cream-warm);
+      border: 2px solid var(--ink-outline);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .sheet-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .choice-chip {
+      flex: 1;
+      min-width: 82px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--ink-outline);
+      background: var(--surface-cream-warm);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.18s var(--ease-cozy);
+    }
+
+    .choice-chip.selected {
+      background: var(--accent-terracotta);
+      color: #FFFDF8;
+      box-shadow: 0 3px 0 #8E4730;
+    }
+
+    .cozy-card {
+      background: var(--surface-cream-warm);
+      border: 2px solid rgba(74, 53, 40, 0.25);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cozy-card strong {
+      font-family: var(--font-display);
+      font-size: 15px;
+      display: block;
+    }
+
+    .cozy-card span {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .tag-soon {
+      font-family: var(--font-display);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #EFE0C8;
+      border: 1.5px solid var(--ink-outline);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .primary-sheet-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 18px;
+      border: 2.5px solid var(--ink-outline);
+      background: linear-gradient(180deg, #D59858 0%, #C28243 100%);
+      color: #FFFDF8;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 4px 0 #7C4E29;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .primary-sheet-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7C4E29;
+    }
+
+    /* Mini gráfico semanal cozy */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 115px;
+      padding: 14px 10px 6px;
+      background: var(--surface-cream-warm);
+      border: 2px solid rgba(74, 53, 40, 0.22);
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 26px;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #D99B5E, #C88A4B);
+      border: 2px solid var(--ink-outline);
+    }
+
+    .bar-day {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    /* Overlay Acolhedor de 5 Segundos (RF04) */
+    #reflex-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(250, 243, 232, 0.94);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #reflex-overlay.open {
+      display: flex;
+    }
+
+    .reflex-box {
+      max-width: 340px;
+      width: 100%;
+      background: #FFFBF4;
+      border: 3px solid var(--ink-outline);
+      border-radius: 30px;
+      padding: 26px 22px;
+      box-shadow: 0 8px 0 rgba(74, 53, 40, 0.16);
+    }
+
+    .reflex-count {
+      width: 74px;
+      height: 74px;
+      margin: 12px auto;
+      border-radius: 50%;
+      background: #FFE5CE;
+      border: 3px solid var(--ink-outline);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--accent-terracotta);
+    }
+
+    .reflex-box h2 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+
+    .reflex-box p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain"></div>
+
+  <!-- HUD Superior -->
+  <header class="hud-top">
+    <div class="hud-pill village-badge">
+      <div class="village-title">Nv. 2 • Vila do Café</div>
+      <div class="xp-row">
+        <span class="xp-label">XP</span>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-right-group">
+      <div class="hud-pill coin-badge">
+        <div class="coin-icon">☕</div>
+        <span id="coin-count">340</span>
+      </div>
+      <div class="quick-toggles">
+        <button class="mini-round-btn" id="btn-theme" title="Alternar Dia / Noite">☀️</button>
+        <button class="mini-round-btn" id="btn-sound" title="Som ambiente ASMR">🔇</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-hint" id="nav-hint">Arraste para explorar a vila • Toque em uma estação</div>
+
+  <!-- Controles de Zoom -->
+  <div class="zoom-controls">
+    <button class="mini-round-btn" id="zoom-in" title="Aproximar">+</button>
+    <button class="mini-round-btn" id="zoom-out" title="Afastar">−</button>
+    <button class="mini-round-btn" id="zoom-reset" title="Centralizar">⌖</button>
+  </div>
+
+  <!-- Mapa Vivo Navegável -->
+  <main id="world-viewport">
+    <div id="world-stage">
+      <svg id="village-svg" viewBox="0 0 1100 1100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sunGlow" cx="76%" cy="18%" r="55%">
+            <stop offset="0%" stop-color="#FFF5C4" stop-opacity="0.7" />
+            <stop offset="60%" stop-color="#E6E9B0" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#9BB976" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="warmLamp" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF3B8" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#FFD470" stop-opacity="0.48" />
+            <stop offset="100%" stop-color="#FFB94E" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="focusGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE699" stop-opacity="0.85" />
+            <stop offset="65%" stop-color="#E8B954" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#E8B954" stop-opacity="0" />
+          </radialGradient>
+
+          <pattern id="awningStripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+            <rect width="12" height="24" fill="#FAF3E8" />
+            <rect x="12" width="12" height="24" fill="#D47E5A" />
+          </pattern>
+        </defs>
+
+        <!-- Clareira base em aquarela -->
+        <ellipse cx="550" cy="560" rx="480" ry="430" fill="#BDD496" opacity="0.65" />
+        <ellipse cx="540" cy="545" rx="390" ry="340" fill="#CBE0A5" opacity="0.55" />
+        <rect x="0" y="0" width="1100" height="1100" fill="url(#sunGlow)" />
+
+        <!-- Tufos sutis de grama -->
+        <g stroke="#7A9A5B" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75">
+          <path d="M350 380 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
+          <path d="M740 430 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
+          <path d="M430 740 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
+          <path d="M690 790 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
+          <path d="M250 670 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
+        </g>
+
+        <!-- Caminhos de pedra e madeira conectando as estações -->
+        <g id="paths" stroke="#4A3528" stroke-width="2" stroke-linejoin="round">
+          <!-- Pedras Torrefação -> Pavilhão -->
+          <ellipse cx="385" cy="435" rx="18" ry="11" fill="#DFD5C3" transform="rotate(-12 385 435)" />
+          <ellipse cx="422" cy="458" rx="20" ry="12" fill="#E6DDCC" transform="rotate(8 422 458)" />
+          <ellipse cx="458" cy="482" rx="17" ry="10" fill="#D9CEBC" transform="rotate(-8 458 482)" />
+
+          <!-- Tábuas Pavilhão -> Confeitaria -->
+          <g fill="#D6A87C">
+            <rect x="650" y="458" width="38" height="13" rx="4" transform="rotate(-24 669 464)" />
+            <rect x="676" y="445" width="38" height="13" rx="4" transform="rotate(-24 695 451)" />
+            <rect x="702" y="432" width="38" height="13" rx="4" transform="rotate(-24 721 438)" />
+          </g>
+
+          <!-- Tábuas Pavilhão -> Pátio de Leitura -->
+          <g fill="#CFA074">
+            <rect x="468" y="615" width="44" height="14" rx="4" transform="rotate(28 490 622)" />
+            <rect x="444" y="640" width="44" height="14" rx="4" transform="rotate(28 466 647)" />
+            <rect x="420" y="665" width="44" height="14" rx="4" transform="rotate(28 442 672)" />
+            <rect x="396" y="690" width="44" height="14" rx="4" transform="rotate(28 418 697)" />
+          </g>
+
+          <!-- Pedras Pavilhão -> Pátio Direito -->
+          <ellipse cx="668" cy="595" rx="18" ry="11" fill="#E6DDCC" transform="rotate(14 668 595)" />
+          <ellipse cx="705" cy="616" rx="20" ry="12" fill="#DFD5C3" transform="rotate(-10 705 616)" />
+          <ellipse cx="742" cy="635" rx="16" ry="10" fill="#E6DDCC" transform="rotate(12 742 635)" />
+        </g>
+
+        <!-- Árvores de borda (moldura da floresta estilo Cats & Soup) -->
+        <g id="forest-border">
+          <!-- Árvores topo -->
+          <g class="tree-sway" transform="translate(210, 170)">
+            <rect x="32" y="75" width="22" height="58" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="43" cy="55" r="48" fill="#8FB378" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="24" cy="44" r="30" fill="#A8C98E" />
+          </g>
+          <g class="tree-sway alt" transform="translate(490, 105)">
+            <rect x="34" y="80" width="24" height="60" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="46" cy="55" r="52" fill="#9BBF82" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="62" cy="40" r="32" fill="#BED89D" />
+          </g>
+          <g class="tree-sway" transform="translate(800, 160)">
+            <rect x="32" y="78" width="22" height="58" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="43" cy="54" r="50" fill="#95BA7D" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="58" cy="38" r="32" fill="#C4DC9E" />
+          </g>
+          <!-- Árvores laterais e inferiores -->
+          <g class="tree-sway alt" transform="translate(115, 430)">
+            <rect x="28" y="68" width="20" height="48" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="38" cy="48" r="44" fill="#85A970" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="26" cy="36" r="24" fill="#A6C78C" />
+          </g>
+          <g class="tree-sway" transform="translate(885, 480)">
+            <rect x="28" y="68" width="20" height="48" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="38" cy="48" r="44" fill="#8BB075" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="50" cy="36" r="26" fill="#B2D196" />
+          </g>
+          <g class="tree-sway alt" transform="translate(825, 835)">
+            <rect x="28" y="68" width="20" height="48" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="38" cy="48" r="46" fill="#7FA46B" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="48" cy="36" r="26" fill="#A4C48A" />
+          </g>
+          <g class="tree-sway" transform="translate(175, 830)">
+            <rect x="28" y="68" width="20" height="48" rx="6" fill="#9A6D4A" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="38" cy="48" r="46" fill="#7FA46B" stroke="#4A3528" stroke-width="2.4" />
+            <circle cx="28" cy="36" r="26" fill="#A0C287" />
+          </g>
+        </g>
+
+        <!-- LOTE VAZIO 1 (Expansão futura — estilo Clash of Clans / Cats & Soup) -->
+        <g class="station-group" data-station="lote1" transform="translate(525, 255)">
+          <polygon points="80,0 160,42 80,84 0,42" fill="#B4CF8E" stroke="#7A9A5B" stroke-width="2" stroke-dasharray="6 5" />
+          <!-- Plaquinha de madeira -->
+          <rect x="76" y="18" width="8" height="36" rx="2" fill="#9A6D4A" stroke="#4A3528" stroke-width="2" />
+          <polygon points="60,12 104,12 114,22 104,32 60,32" fill="#D6A87C" stroke="#4A3528" stroke-width="2.2" />
+          <text x="82" y="26" text-anchor="middle" font-family="Fredoka" font-size="14" font-weight="700" fill="#4A3528">+</text>
+        </g>
+
+        <!-- ESTAÇÃO 1: TORREFAÇÃO -->
+        <g class="station-group" data-station="torrefacao" transform="translate(230, 290)">
+          <ellipse cx="95" cy="126" rx="88" ry="34" fill="#4A3528" opacity="0.14" />
+          <!-- Base madeira -->
+          <polygon points="95,48 182,92 95,136 8,92" fill="#C99668" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Cabana de torrefação -->
+          <polygon points="36,88 96,118 96,58 36,28" fill="#B98356" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="96,118 154,88 154,28 96,58" fill="#D6A87C" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Telhado inclinado -->
+          <polygon points="24,34 96,-4 166,34 96,68" fill="#A66D45" stroke="#4A3528" stroke-width="2.6" stroke-linejoin="round" />
+          <!-- Sacos de grãos de café -->
+          <ellipse cx="44" cy="112" rx="18" ry="14" fill="#D8BC94" stroke="#4A3528" stroke-width="2.2" />
+          <ellipse cx="72" cy="122" rx="16" ry="12" fill="#E3CBA5" stroke="#4A3528" stroke-width="2.2" />
+          <!-- Fumaça e onomatopeia -->
+          <circle class="steam-2" cx="128" cy="8" r="8" fill="#FFFDF8" opacity="0.7" />
+          <text class="onomatopoeia delay" x="150" y="32">CRUNCH</text>
+        </g>
+
+        <!-- ESTAÇÃO 2: CONFEITARIA -->
+        <g class="station-group" data-station="confeitaria" transform="translate(705, 315)">
+          <ellipse cx="90" cy="118" rx="82" ry="32" fill="#4A3528" opacity="0.14" />
+          <!-- Deck -->
+          <polygon points="90,52 174,94 90,136 6,94" fill="#D6A87C" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Postes do varal de luzes -->
+          <line x1="22" y1="88" x2="22" y2="10" stroke="#4A3528" stroke-width="3" stroke-linecap="round" />
+          <line x1="158" y1="88" x2="158" y2="16" stroke="#4A3528" stroke-width="3" stroke-linecap="round" />
+          <path d="M22 16 Q90 42 158 22" fill="none" stroke="#4A3528" stroke-width="2" />
+          <!-- Luzinhas -->
+          <g>
+            <circle class="lamp-glow" cx="55" cy="27" r="18" fill="url(#warmLamp)" />
+            <circle class="lamp-glow" cx="92" cy="32" r="18" fill="url(#warmLamp)" />
+            <circle class="lamp-glow" cx="128" cy="28" r="18" fill="url(#warmLamp)" />
+            <circle cx="55" cy="27" r="4.5" fill="#FFE89E" stroke="#4A3528" stroke-width="1.6" />
+            <circle cx="92" cy="32" r="4.5" fill="#FFE89E" stroke="#4A3528" stroke-width="1.6" />
+            <circle cx="128" cy="28" r="4.5" fill="#FFE89E" stroke="#4A3528" stroke-width="1.6" />
+          </g>
+          <!-- Balcão de doces -->
+          <polygon points="40,86 138,86 138,108 40,108" fill="#C48B5E" stroke="#4A3528" stroke-width="2.3" stroke-linejoin="round" />
+          <rect x="36" y="72" width="106" height="16" rx="5" fill="#E6C39A" stroke="#4A3528" stroke-width="2.3" />
+          <!-- Croissants e bolo -->
+          <ellipse cx="62" cy="68" rx="14" ry="8" fill="#E0A15A" stroke="#4A3528" stroke-width="2" />
+          <ellipse cx="88" cy="69" rx="12" ry="7" fill="#D9944C" stroke="#4A3528" stroke-width="2" />
+          <rect x="110" y="54" width="22" height="18" rx="5" fill="#FAF3E8" stroke="#4A3528" stroke-width="2" />
+          <path d="M110 61 q5 4 11 0 q6 4 11 0" fill="none" stroke="#CF7654" stroke-width="3" />
+          <circle cx="121" cy="51" r="3.5" fill="#CF7654" stroke="#4A3528" stroke-width="1.5" />
+        </g>
+
+        <!-- ESTAÇÃO 3: HORTA DE CAFÉ -->
+        <g class="station-group" data-station="horta" transform="translate(185, 500)">
+          <polygon points="95,12 188,60 95,108 2,60" fill="#A67C58" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Arbustos de café com frutos vermelhos -->
+          <g class="bob-alt">
+            <circle cx="62" cy="48" r="24" fill="#6F9A63" stroke="#4A3528" stroke-width="2.2" />
+            <circle cx="96" cy="36" r="26" fill="#7EA96F" stroke="#4A3528" stroke-width="2.2" />
+            <circle cx="128" cy="54" r="24" fill="#6F9A63" stroke="#4A3528" stroke-width="2.2" />
+            <circle cx="92" cy="68" r="26" fill="#88B478" stroke="#4A3528" stroke-width="2.2" />
+            <!-- Cerejas de café -->
+            <circle cx="58" cy="44" r="3.2" fill="#CF654B" />
+            <circle cx="96" cy="30" r="3.2" fill="#CF654B" />
+            <circle cx="106" cy="40" r="3.2" fill="#CF654B" />
+            <circle cx="128" cy="50" r="3.2" fill="#CF654B" />
+            <circle cx="88" cy="66" r="3.2" fill="#CF654B" />
+            <circle cx="100" cy="72" r="3.2" fill="#CF654B" />
+          </g>
+        </g>
+
+        <!-- ESTAÇÃO CENTRAL: PAVILHÃO DE ESPRESSO -->
+        <g class="station-group" data-station="espresso" transform="translate(420, 415)">
+          <!-- Aura dourada quando o foco está ativo -->
+          <ellipse class="focus-aura" cx="135" cy="128" rx="158" ry="96" fill="url(#focusGlow)" />
+          <ellipse cx="135" cy="144" rx="126" ry="52" fill="#4A3528" opacity="0.16" />
+
+          <!-- Deck de madeira -->
+          <polygon points="135,58 258,120 135,182 12,120" fill="#D6A87C" stroke="#4A3528" stroke-width="2.8" stroke-linejoin="round" />
+          <polygon points="12,120 135,182 135,194 12,132" fill="#B37D50" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="135,182 258,120 258,132 135,194" fill="#9E6A41" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+
+          <!-- Balcão em L -->
+          <polygon points="56,112 142,154 142,118 56,76" fill="#C48B5E" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="142,154 206,122 206,86 142,118" fill="#B0774B" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="56,76 122,44 206,86 142,118" fill="#E6C39A" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+
+          <!-- Máquina de Espresso Vintage -->
+          <rect x="86" y="42" width="52" height="36" rx="7" fill="#E3B382" stroke="#4A3528" stroke-width="2.4" />
+          <rect x="93" y="54" width="38" height="18" rx="3" fill="#FAF3E8" stroke="#4A3528" stroke-width="1.8" />
+          <rect x="106" y="62" width="12" height="9" rx="2" fill="#FFFFFF" stroke="#4A3528" stroke-width="1.6" />
+
+          <!-- Vapor animado -->
+          <g class="steam-1" fill="none" stroke="#FFFDF8" stroke-width="3.5" stroke-linecap="round">
+            <path d="M126 36 Q118 22 128 10 Q136 0 128 -10" />
+          </g>
+          <text class="onomatopoeia" x="148" y="28">FSHHH</text>
+
+          <!-- Barista fofinho estilo livro infantil -->
+          <g class="bob-slow" transform="translate(154, 70)">
+            <ellipse cx="14" cy="40" rx="11" ry="12" fill="#8D6548" stroke="#4A3528" stroke-width="2.2" />
+            <rect x="7" y="34" width="14" height="16" rx="4" fill="#FAF3E8" stroke="#4A3528" stroke-width="1.8" />
+            <circle cx="14" cy="18" r="13" fill="#F9DFC5" stroke="#4A3528" stroke-width="2.2" />
+            <!-- Boina de barista -->
+            <path d="M2 14 Q14 2 27 13 Z" fill="#7C563B" stroke="#4A3528" stroke-width="2.1" />
+            <!-- Olhinhos -->
+            <circle cx="10" cy="19" r="1.7" fill="#4A3528" />
+            <circle cx="18" cy="19" r="1.7" fill="#4A3528" />
+            <path d="M12 23 Q14 25 16 23" fill="none" stroke="#4A3528" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Xícara na mão -->
+            <rect x="-2" y="30" width="9" height="9" rx="2" fill="#FAF3E8" stroke="#4A3528" stroke-width="1.8" />
+          </g>
+
+          <!-- Pilares do Pavilhão -->
+          <line x1="48" y1="98" x2="48" y2="20" stroke="#4A3528" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="216" y1="96" x2="216" y2="18" stroke="#4A3528" stroke-width="3.2" stroke-linecap="round" />
+
+          <!-- Toldo listrado creme & terracota -->
+          <polygon points="28,28 138,-22 238,24 128,74" fill="url(#awningStripes)" stroke="#4A3528" stroke-width="2.8" stroke-linejoin="round" />
+
+          <!-- Luminária quente pendurada no pavilhão -->
+          <circle class="lamp-glow" cx="135" cy="66" r="56" fill="url(#warmLamp)" />
+        </g>
+
+        <!-- ESTAÇÃO 4: PÁTIO DE LEITURA (INFERIOR ESQUERDO) -->
+        <g class="station-group" data-station="patio" transform="translate(230, 680)">
+          <ellipse cx="105" cy="116" rx="95" ry="38" fill="#4A3528" opacity="0.14" />
+          <!-- Deck -->
+          <polygon points="105,36 205,86 105,136 5,86" fill="#D6A87C" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Lampiões do pátio -->
+          <g>
+            <line x1="24" y1="82" x2="24" y2="34" stroke="#4A3528" stroke-width="2.6" stroke-linecap="round" />
+            <circle class="lamp-glow" cx="24" cy="42" r="34" fill="url(#warmLamp)" />
+            <rect x="18" y="36" width="12" height="14" rx="3" fill="#FFE699" stroke="#4A3528" stroke-width="2" />
+
+            <line x1="184" y1="82" x2="184" y2="34" stroke="#4A3528" stroke-width="2.6" stroke-linecap="round" />
+            <circle class="lamp-glow" cx="184" cy="42" r="34" fill="url(#warmLamp)" />
+            <rect x="178" y="36" width="12" height="14" rx="3" fill="#FFE699" stroke="#4A3528" stroke-width="2" />
+          </g>
+          <!-- Mesa de leitura + clientes -->
+          <ellipse cx="105" cy="86" rx="28" ry="15" fill="#B98356" stroke="#4A3528" stroke-width="2.3" />
+          <!-- Cliente 1 lendo -->
+          <g class="bob-alt" transform="translate(56, 56)">
+            <circle cx="12" cy="12" r="10" fill="#F9DFC5" stroke="#4A3528" stroke-width="2" />
+            <path d="M2 12 Q12 -1 22 12" fill="#6F4E37" stroke="#4A3528" stroke-width="1.8" />
+            <rect x="4" y="21" width="16" height="14" rx="5" fill="#CF7654" stroke="#4A3528" stroke-width="2" />
+            <rect x="14" y="22" width="11" height="9" rx="2" fill="#8FB387" stroke="#4A3528" stroke-width="1.6" />
+          </g>
+          <!-- Cliente 2 tomando café -->
+          <g class="bob-slow" transform="translate(132, 58)">
+            <circle cx="12" cy="12" r="10" fill="#F4D3B4" stroke="#4A3528" stroke-width="2" />
+            <path d="M3 10 Q12 0 21 10" fill="#8A6144" stroke="#4A3528" stroke-width="1.8" />
+            <rect x="4" y="21" width="16" height="14" rx="5" fill="#9BB88A" stroke="#4A3528" stroke-width="2" />
+          </g>
+          <!-- Guarda-sol acolhedor -->
+          <line x1="105" y1="84" x2="105" y2="26" stroke="#4A3528" stroke-width="3" />
+          <polygon points="105,6 164,34 105,46 46,34" fill="#FAF3E8" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M105 6 L105 46" stroke="#D6A87C" stroke-width="2" />
+          <circle class="steam-3" cx="105" cy="70" r="4.5" fill="#FFFDF8" opacity="0.7" />
+        </g>
+
+        <!-- ESTAÇÃO 5: CANTINHO AO AR LIVRE (DIREITO) -->
+        <g class="station-group" data-station="jardim" transform="translate(700, 565)">
+          <ellipse cx="82" cy="96" rx="74" ry="30" fill="#4A3528" opacity="0.14" />
+          <polygon points="82,28 160,68 82,108 4,68" fill="#D6A87C" stroke="#4A3528" stroke-width="2.5" stroke-linejoin="round" />
+          <ellipse cx="84" cy="68" rx="22" ry="12" fill="#B98356" stroke="#4A3528" stroke-width="2.2" />
+          <line x1="84" y1="66" x2="84" y2="20" stroke="#4A3528" stroke-width="2.8" />
+          <polygon points="84,2 134,26 84,36 34,26" fill="#F4E7D3" stroke="#4A3528" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- Vaso de planta -->
+          <rect x="122" y="64" width="16" height="14" rx="3" fill="#CF7654" stroke="#4A3528" stroke-width="2" />
+          <circle cx="130" cy="58" r="10" fill="#7EA96F" stroke="#4A3528" stroke-width="2" />
+          <circle class="lamp-glow" cx="84" cy="48" r="36" fill="url(#warmLamp)" />
+        </g>
+
+        <!-- LOTE VAZIO 2 (Expansão futura) -->
+        <g class="station-group" data-station="lote2" transform="translate(570, 745)">
+          <polygon points="80,0 160,42 80,84 0,42" fill="#B4CF8E" stroke="#7A9A5B" stroke-width="2" stroke-dasharray="6 5" />
+          <rect x="76" y="18" width="8" height="36" rx="2" fill="#9A6D4A" stroke="#4A3528" stroke-width="2" />
+          <polygon points="60,12 104,12 114,22 104,32 60,32" fill="#D6A87C" stroke="#4A3528" stroke-width="2.2" />
+          <text x="82" y="26" text-anchor="middle" font-family="Fredoka" font-size="14" font-weight="700" fill="#4A3528">+</text>
+        </g>
+
+        <!-- Véu Noturno suave -->
+        <rect class="night-veil" x="0" y="0" width="1100" height="1100" fill="#1F1C36" />
+
+        <!-- Vaga-lumes à noite -->
+        <g class="fireflies" fill="#FFE89E">
+          <circle class="firefly" cx="370" cy="520" r="3.5" />
+          <circle class="firefly f2" cx="650" cy="540" r="3" />
+          <circle class="firefly f3" cx="520" cy="700" r="3.5" />
+          <circle class="firefly f2" cx="760" cy="460" r="2.8" />
+          <circle class="firefly" cx="310" cy="640" r="3" />
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- HUD Inferior Flutuante -->
+  <nav class="hud-bottom">
+    <div class="hud-bottom-inner">
+      <button class="dock-item" data-modal="construir">
+        <span class="dock-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="#D6A87C"/>
+          </svg>
+        </span>
+        <span class="dock-label">Construir</span>
+      </button>
+
+      <button class="dock-item" data-modal="bloqueio">
+        <span class="dock-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="3" fill="#F2C14E" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
+        <span class="dock-label">Bloqueio</span>
+      </button>
+
+      <div class="focus-cta-wrap">
+        <button class="sim-5s-chip" id="btn-sim-5s">⏱ Simular Alerta 5s</button>
+        <button class="focus-cta" id="btn-focus">
+          <span id="focus-label">Foco • 25:00</span>
+        </button>
+      </div>
+
+      <button class="dock-item" data-modal="loja">
+        <span class="dock-circle">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l2-5h14l2 5" fill="#CF7654" />
+            <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" fill="#FAF3E8" />
+            <rect x="9" y="13" width="6" height="7" fill="#D6A87C" />
+          </svg>
+        </span>
+        <span class="dock-label">Loja</span>
+      </button>
+
+      <button class="dock-item" data-modal="historico">
+        <span class="dock-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="13" width="4" height="7" rx="1" fill="#8FB387" />
+            <rect x="10" y="9" width="4" height="11" rx="1" fill="#E8B954" />
+            <rect x="16" y="5" width="4" height="15" rx="1" fill="#CF7654" />
+          </svg>
+        </span>
+        <span class="dock-label">Histórico</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Sheet Dinâmica -->
+  <div class="sheet-backdrop" id="sheet-backdrop">
+    <div class="cozy-sheet" id="sheet-content"></div>
+  </div>
+
+  <!-- Overlay de 5 Segundos (RF04) -->
+  <div id="reflex-overlay">
+    <div class="reflex-box">
+      <div style="font-size: 38px;">☕</div>
+      <h2>Seu café ainda está passando...</h2>
+      <p>Detectamos a abertura de um aplicativo restrito. Volte ao foco antes que a xícara esfrie!</p>
+      <div class="reflex-count" id="reflex-count">5</div>
+      <button class="primary-sheet-btn" id="btn-back-focus">Voltar para a Vila do Café</button>
+    </div>
+  </div>
+
+  <script>
+    // ========= 1. PAN & ZOOM DO MAPA VIVO =========
+    const viewport = document.getElementById('world-viewport');
+    const stage = document.getElementById('world-stage');
+    const navHint = document.getElementById('nav-hint');
+
+    let scale = window.innerWidth < 520 ? 0.78 : 0.92;
+    let tx = 0;
+    let ty = -10;
+    let isDragging = false;
+    let dragMoved = false;
+    let startX = 0;
+    let startY = 0;
+
+    function applyTransform() {
+      const limit = 340 * scale;
+      tx = Math.max(-limit, Math.min(limit, tx));
+      ty = Math.max(-limit, Math.min(limit, ty));
+      stage.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale})`;
+    }
+    applyTransform();
+
+    function hideHint() {
+      navHint.classList.add('hidden');
+    }
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      isDragging = true;
+      dragMoved = false;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const nx = e.clientX - startX;
+      const ny = e.clientY - startY;
+      if (Math.hypot(nx - tx, ny - ty) > 6) {
+        dragMoved = true;
+        hideHint();
+      }
+      tx = nx;
+      ty = ny;
+      applyTransform();
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      hideHint();
+      const delta = e.deltaY > 0 ? -0.08 : 0.08;
+      scale = Math.max(0.55, Math.min(1.65, scale + delta));
+      applyTransform();
+    }, { passive: false });
+
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      scale = Math.min(1.65, scale + 0.14);
+      applyTransform();
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      scale = Math.max(0.55, scale - 0.14);
+      applyTransform();
+    });
+
+    document.getElementById('zoom-reset').addEventListener('click', () => {
+      scale = window.innerWidth < 520 ? 0.78 : 0.92;
+      tx = 0;
+      ty = -10;
+      applyTransform();
+    });
+
+    // ========= 2. DIA / NOITE & SOM ASMR SINTÉTICO =========
+    const btnTheme = document.getElementById('btn-theme');
+    btnTheme.addEventListener('click', () => {
+      const night = document.body.classList.toggle('night-mode');
+      btnTheme.textContent = night ? '🌙' : '☀️';
+      btnTheme.classList.toggle('active', night);
+      playCozyChime(night ? 392 : 523.25);
+    });
+
+    let audioCtx = null;
+    let ambientNode = null;
+    let soundOn = false;
+    const btnSound = document.getElementById('btn-sound');
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playCozyChime(freq = 523.25) {
+      if (!soundOn) return;
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.36);
+    }
+
+    btnSound.addEventListener('click', () => {
+      soundOn = !soundOn;
+      btnSound.textContent = soundOn ? '🔊' : '🔇';
+      btnSound.classList.toggle('active', soundOn);
+      if (soundOn) {
+        ensureAudio();
+        // Ruído marrom suave estilo vapor/chuva de cafeteria
+        const bufferSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 0.22;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 420;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.25;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start();
+        ambientNode = src;
+        playCozyChime(587.33);
+      } else if (ambientNode) {
+        ambientNode.stop();
+        ambientNode = null;
+      }
+    });
+
+    // ========= 3. ESTAÇÕES INTERATIVAS =========
+    const STATIONS = {
+      espresso: {
+        icon: '☕',
+        name: 'Pavilhão de Espresso',
+        level: 'Nível 2',
+        desc: 'O coração da Vila do Café. Durante cada sessão de foco, a máquina prepara espressos artesanais e gera Coffee Coins.',
+        sound: 'Vapor suave (FSHHH)'
+      },
+      torrefacao: {
+        icon: '🫘',
+        name: 'Torrefação Artesanal',
+        level: 'Nível 1',
+        desc: 'Onde os grãos colhidos são torrados lentamente com aroma acolhedor.',
+        sound: 'Estalo de grãos (CRUNCH)'
+      },
+      confeitaria: {
+        icon: '🥐',
+        name: 'Confeitaria do Jardim',
+        level: 'Nível 1',
+        desc: 'Vitrine iluminada por varal de luzes com croissants e bolos fresquinhos para os visitantes.',
+        sound: 'Ambiente acolhedor'
+      },
+      horta: {
+        icon: '🌿',
+        name: 'Horta de Café',
+        level: 'Nível 1',
+        desc: 'Arbustos de café cultivados no jardim para abastecer a torrefação.',
+        sound: 'Brisa nas folhas'
+      },
+      patio: {
+        icon: '📖',
+        name: 'Pátio de Leitura',
+        level: 'Nível 2',
+        desc: 'Mesas ao ar livre com lampiões quentes onde visitantes estudam e relaxam.',
+        sound: 'Páginas virando'
+      },
+      jardim: {
+        icon: '🪴',
+        name: 'Cantinho ao Ar Livre',
+        level: 'Nível 1',
+        desc: 'Espaço tranquilo sob o guarda-sol para pausas entre ciclos Pomodoro.',
+        sound: 'Chuva leve opcional'
+      },
+      lote1: {
+        icon: '🪧',
+        name: 'Terreno de Expansão',
+        level: 'Disponível',
+        desc: 'Espaço reservado para novas estações e decorações da sua Vila do Café (sistema de melhorias em construção).',
+        sound: null
+      },
+      lote2: {
+        icon: '🪧',
+        name: 'Terreno de Expansão',
+        level: 'Disponível',
+        desc: 'Espaço reservado para ampliar o jardim e desbloquear novas estruturas no futuro.',
+        sound: null
+      }
+    };
+
+    const backdrop = document.getElementById('sheet-backdrop');
+    const sheetContent = document.getElementById('sheet-content');
+
+    function openSheet(html) {
+      sheetContent.innerHTML = html;
+      backdrop.classList.add('open');
+      const closeBtn = sheetContent.querySelector('.close-btn');
+      if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+    }
+
+    function closeSheet() {
+      backdrop.classList.remove('open');
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeSheet();
+    });
+
+    document.querySelectorAll('.station-group').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (dragMoved) return;
+        hideHint();
+        playCozyChime(493.88);
+        const key = el.dataset.station;
+        const st = STATIONS[key];
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">${st.icon} ${st.name}</div>
+            <button class="close-btn">×</button>
+          </div>
+          <p class="sheet-desc">${st.desc}</p>
+          <div class="cozy-card">
+            <div>
+              <strong>Status da Estação</strong>
+              <span>${st.level}</span>
+            </div>
+            <span class="tag-soon">Melhorias em breve</span>
+          </div>
+          ${st.sound ? `
+          <div class="cozy-card">
+            <div>
+              <strong>Áudio ASMR da Estação</strong>
+              <span>${st.sound}</span>
+            </div>
+            <span class="tag-soon">Ativo</span>
+          </div>` : ''}
+        `);
+      });
+    });
+
+    // ========= 4. TEMPORIZADOR DE FOCO & SIMULAÇÃO 5s =========
+    let selectedMinutes = 25;
+    let remainingSec = 25 * 60;
+    let timerInterval = null;
+    let coins = 340;
+
+    const btnFocus = document.getElementById('btn-focus');
+    const focusLabel = document.getElementById('focus-label');
+    const coinEl = document.getElementById('coin-count');
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateFocusBtn() {
+      if (timerInterval) {
+        focusLabel.textContent = `Focando • ${formatTime(remainingSec)}`;
+        btnFocus.classList.add('running');
+        document.body.classList.add('focus-running');
+      } else {
+        focusLabel.textContent = `Foco • ${String(selectedMinutes).padStart(2, '0')}:00`;
+        btnFocus.classList.remove('running');
+        document.body.classList.remove('focus-running');
+      }
+    }
+
+    function startFocus() {
+      remainingSec = selectedMinutes * 60;
+      timerInterval = setInterval(() => {
+        remainingSec--;
+        if (remainingSec <= 0) {
+          stopFocus(true);
+          return;
+        }
+        updateFocusBtn();
+      }, 1000);
+      updateFocusBtn();
+      playCozyChime(659.25);
+      closeSheet();
+    }
+
+    function stopFocus(completed = false) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateFocusBtn();
+      if (completed) {
+        coins += 25;
+        coinEl.textContent = coins;
+        playCozyChime(783.99);
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">☕ Ciclo Concluído!</div>
+            <button class="close-btn">×</button>
+          </div>
+          <p class="sheet-desc">Excelente foco! Sua cafeteria preparou uma nova fornada e você ganhou <strong>+25 Coffee Coins</strong>.</p>
+          <button class="primary-sheet-btn" onclick="document.getElementById('sheet-backdrop').classList.remove('open')">Continuar na Vila</button>
+        `);
+      }
+    }
+
+    btnFocus.addEventListener('click', () => {
+      if (timerInterval) {
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">☕ Sessão em Andamento</div>
+            <button class="close-btn">×</button>
+          </div>
+          <p class="sheet-desc">Faltam <strong>${formatTime(remainingSec)}</strong> para concluir seu ciclo e ganhar Coffee Coins.</p>
+          <button class="primary-sheet-btn" id="btn-stop-now" style="background: linear-gradient(180deg,#D98260,#C46B49);">Encerrar Sessão</button>
+        `);
+        document.getElementById('btn-stop-now').addEventListener('click', () => {
+          stopFocus(false);
+          closeSheet();
+        });
+        return;
+      }
+
+      openSheet(`
+        <div class="sheet-header">
+          <div class="sheet-title">☕ Iniciar Sessão de Foco</div>
+          <button class="close-btn">×</button>
+        </div>
+        <p class="sheet-desc">Escolha a duração do ciclo. Enquanto você foca, a Vila do Café permanece viva preparando bebidas.</p>
+        <div class="pill-row">
+          <button class="choice-chip ${selectedMinutes === 25 ? 'selected' : ''}" data-min="25">25 min</button>
+          <button class="choice-chip ${selectedMinutes === 45 ? 'selected' : ''}" data-min="45">45 min</button>
+          <button class="choice-chip ${selectedMinutes === 60 ? 'selected' : ''}" data-min="60">60 min</button>
+        </div>
+        <button class="primary-sheet-btn" id="btn-start-focus">Começar Agora</button>
+      `);
+
+      sheetContent.querySelectorAll('.choice-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          selectedMinutes = Number(chip.dataset.min);
+          sheetContent.querySelectorAll('.choice-chip').forEach((c) => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          updateFocusBtn();
+        });
+      });
+
+      document.getElementById('btn-start-focus').addEventListener('click', startFocus);
+    });
+
+    // Simulação do Overlay de 5 segundos (RF04)
+    const reflexOverlay = document.getElementById('reflex-overlay');
+    const reflexCountEl = document.getElementById('reflex-count');
+    let reflexTimer = null;
+
+    function openReflexOverlay() {
+      let count = 5;
+      reflexCountEl.textContent = count;
+      reflexOverlay.classList.add('open');
+      clearInterval(reflexTimer);
+      reflexTimer = setInterval(() => {
+        count--;
+        reflexCountEl.textContent = Math.max(0, count);
+        if (count <= 0) clearInterval(reflexTimer);
+      }, 1000);
+    }
+
+    document.getElementById('btn-sim-5s').addEventListener('click', openReflexOverlay);
+    document.getElementById('btn-back-focus').addEventListener('click', () => {
+      clearInterval(reflexTimer);
+      reflexOverlay.classList.remove('open');
+      playCozyChime(587.33);
+    });
+
+    // ========= 5. MODAIS DA BARRA INFERIOR =========
+    const quickChipsState = { redes: true, videos: true };
+
+    document.querySelectorAll('.dock-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playCozyChime(440);
+        const type = btn.dataset.modal;
+        if (type === 'construir') {
+          openSheet(`
+            <div class="sheet-header">
+              <div class="sheet-title">🔨 Construir & Melhorar</div>
+              <button class="close-btn">×</button>
+            </div>
+            <p class="sheet-desc">Nesta etapa estamos validando o estilo visual e a navegação do mapa vivo. A mecânica completa de upgrades e novas estações será adicionada em seguida.</p>
+            <div class="cozy-card">
+              <div><strong>Estufa de Chá & Matcha</strong><span>Novo lote na clareira norte</span></div>
+              <span class="tag-soon">Em breve</span>
+            </div>
+            <div class="cozy-card">
+              <div><strong>Livraria da Vila</strong><span>Estação de descanso & XP</span></div>
+              <span class="tag-soon">Em breve</span>
+            </div>
+          `);
+        } else if (type === 'bloqueio') {
+          openSheet(`
+            <div class="sheet-header">
+              <div class="sheet-title">🔒 Bloqueio & Whitelist</div>
+              <button class="close-btn">×</button>
+            </div>
+            <p class="sheet-desc">Selecione os atalhos de bloqueio rápido (<em>Quick Chips</em>) e mantenha canais essenciais liberados.</p>
+            <div class="pill-row">
+              <button class="choice-chip ${quickChipsState.redes ? 'selected' : ''}" id="chip-redes">Redes Sociais</button>
+              <button class="choice-chip ${quickChipsState.videos ? 'selected' : ''}" id="chip-videos">Vídeos Curtos</button>
+            </div>
+            <div class="cozy-card">
+              <div><strong>Whitelist (Liberados)</strong><span>WhatsApp Trabalho • E-mail • Chamadas</span></div>
+              <span class="tag-soon" style="background:#DCEBD5;color:#3F6237;">Ativo</span>
+            </div>
+            <button class="primary-sheet-btn" id="btn-test-overlay">Testar Barreira de 5 Segundos</button>
+          `);
+          document.getElementById('chip-redes').addEventListener('click', (e) => {
+            quickChipsState.redes = !quickChipsState.redes;
+            e.target.classList.toggle('selected', quickChipsState.redes);
+          });
+          document.getElementById('chip-videos').addEventListener('click', (e) => {
+            quickChipsState.videos = !quickChipsState.videos;
+            e.target.classList.toggle('selected', quickChipsState.videos);
+          });
+          document.getElementById('btn-test-overlay').addEventListener('click', () => {
+            closeSheet();
+            openReflexOverlay();
+          });
+        } else if (type === 'loja') {
+          openSheet(`
+            <div class="sheet-header">
+              <div class="sheet-title">🏪 Loja da Vila</div>
+              <button class="close-btn">×</button>
+            </div>
+            <p class="sheet-desc">Itens cosméticos e lampiões temáticos para personalizar sua cafeteria com <strong>Coffee Coins</strong>.</p>
+            <div class="cozy-card">
+              <div><strong>Lampião de Outono</strong><span>Brilho âmbar quente à noite</span></div>
+              <span class="tag-soon">☕ 120</span>
+            </div>
+            <div class="cozy-card">
+              <div><strong>Toldo Verde Sálvia</strong><span>Visual alternativo do Pavilhão</span></div>
+              <span class="tag-soon">☕ 180</span>
+            </div>
+          `);
+        } else if (type === 'historico') {
+          openSheet(`
+            <div class="sheet-header">
+              <div class="sheet-title">📊 Histórico Local</div>
+              <button class="close-btn">×</button>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-fill" style="height:45%"></div><span class="bar-day">Seg</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:70%"></div><span class="bar-day">Ter</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:55%"></div><span class="bar-day">Qua</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:88%"></div><span class="bar-day">Qui</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:64%"></div><span class="bar-day">Sex</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:35%"></div><span class="bar-day">Sáb</span></div>
+              <div class="bar-col"><div class="bar-fill" style="height:50%"></div><span class="bar-day">Dom</span></div>
+            </div>
+            <div class="cozy-card">
+              <div><strong>12h 30min focados</strong><span>27 checagens por reflexo evitadas</span></div>
+              <span class="tag-soon">100% Offline</span>
+            </div>
+          `);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
