@@ -1287,6 +1287,14 @@
         <!-- Camada de NPCs (Clientes e Funcionário) e Efeitos Flutuantes (+Moeda / +XP) -->
         <div class="npc-layer" id="npc-layer"></div>
         <div class="npc-layer" id="fx-layer" style="z-index:60;"></div>
+
+        <!-- Preload estático de sprites de NPCs (garante resolução em Preview, file:// e HTTP) -->
+        <div id="npc-preload" style="display:none;" aria-hidden="true">
+          <img id="sprite-npc-staff" src="./assets/npc_staff.png" alt="" />
+          <img id="sprite-npc-c1" src="./assets/npc_customer_1.png" alt="" />
+          <img id="sprite-npc-c2" src="./assets/npc_customer_2.png" alt="" />
+          <img id="sprite-npc-c3" src="./assets/npc_customer_3.png" alt="" />
+        </div>
       </div>
     </main>
 
@@ -2010,9 +2018,9 @@
       };
 
       const CUSTOMER_SPRITES = [
-        './assets/npc_customer_1.png',
-        './assets/npc_customer_2.png',
-        './assets/npc_customer_3.png'
+        'sprite-npc-c1',
+        'sprite-npc-c2',
+        'sprite-npc-c3'
       ];
 
       function findPath(startId, endId) {
@@ -2045,7 +2053,7 @@
         return best;
       }
 
-      function createEntityDom(spriteSrc) {
+      function createEntityDom(spriteId) {
         const el = document.createElement('div');
         el.className = 'npc-entity';
         el.style.opacity = '0';
@@ -2053,10 +2061,16 @@
           <div class="npc-bubble"></div>
           <div class="npc-shadow"></div>
           <div class="npc-body">
-            <img class="npc-img" src="${spriteSrc}" alt="Personagem" draggable="false" />
             <div class="npc-tray"></div>
           </div>
         `;
+        const srcImg = document.getElementById(spriteId);
+        const img = document.createElement('img');
+        img.className = 'npc-img';
+        img.src = srcImg ? (srcImg.currentSrc || srcImg.src) : './assets/npc_staff.png';
+        img.alt = '';
+        img.draggable = false;
+        el.querySelector('.npc-body').prepend(img);
         npcLayer.appendChild(el);
         requestAnimationFrame(() => { el.style.opacity = '1'; });
         return {
@@ -2128,7 +2142,7 @@
       function ensureStaff() {
         if (staff) return;
         const home = NODES.SERVER_HOME;
-        const dom = createEntityDom('./assets/npc_staff.png');
+        const dom = createEntityDom('sprite-npc-staff');
         staff = {
           x: home.x, y: home.y,
           speed: 78,
