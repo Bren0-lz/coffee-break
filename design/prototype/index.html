@@ -2270,6 +2270,9 @@
 
       function updateStaff(dt) {
         if (!staff) return;
+        // Ajuste temporário até espresso_pavilion.png ser substituído sem o barista fixo:
+        // oculta o garçom em IDLE para evitar dois baristas idênticos lado a lado.
+        staff.dom.el.style.opacity = staff.state === 'IDLE' ? '0' : '1';
         if (staff.state === 'IDLE') {
           if (orderQueue.length > 0 && shopState !== 'INTERRUPTED') {
             const nextCustomer = orderQueue.shift();
