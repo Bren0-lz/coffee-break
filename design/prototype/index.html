@@ -2,11 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Coffee Break — Vila do Café (Protótipo Visual Cozy)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Coffee Break — Vila do Café</title>
   <style>
     :root {
       --ink-outline: #4A3528;
@@ -17,14 +14,13 @@
       --surface-cream-warm: #F4E7D3;
       --surface-parchment: #EFE0C8;
       --surface-wood-light: #D6A87C;
-      --surface-wood-mid: #B98356;
       --accent-caramel: #C88A4B;
       --accent-terracotta: #CF7654;
       --accent-sage: #8FB387;
       --semantic-xp: #7FB069;
       --semantic-coin: #F2C14E;
-      --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
-      --font-body: 'Nunito', system-ui, sans-serif;
+      --font-display: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Quicksand', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: ui-rounded, 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --ease-cozy: cubic-bezier(0.34, 1.4, 0.64, 1);
     }
 
@@ -37,74 +33,136 @@
     }
 
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100dvw;
+      height: 100dvh;
       overflow: hidden;
-      background: #A8C482;
+      background: #E8DEC9;
       font-family: var(--font-body);
       color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Botão discreto no desktop para alternar Mobile 9:16 vs Tela Cheia */
+    .desktop-mode-btn {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 60;
+      background: var(--surface-cream);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.18);
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .desktop-mode-btn { display: none; }
+    }
+
+    /* Container Principal do App (9:16 centralizado no desktop, 100% no mobile) */
+    .app-shell {
+      position: relative;
+      width: min(420px, 100dvw);
+      height: min(844px, calc(100dvh - 20px));
+      border-radius: 30px;
+      border: 3px solid var(--ink-outline);
+      box-shadow: 0 12px 36px rgba(74, 53, 40, 0.22);
+      overflow: hidden;
+      background: #A9C482;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+    }
+
+    body.fullscreen-mode .app-shell {
+      width: 100dvw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        width: 100dvw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
     }
 
     /* Viewport do Mapa Vivo */
     #world-viewport {
-      position: fixed;
+      position: absolute;
       inset: 0;
       overflow: hidden;
       cursor: grab;
       touch-action: none;
-      background: radial-gradient(circle at 75% 15%, #DDE9B5 0%, #B7D18E 50%, #94B470 100%);
-      transition: background 0.7s ease;
+      background: #A8C482;
     }
 
     #world-viewport:active { cursor: grabbing; }
 
-    /* Grão sutil de papel aquarela */
-    .paper-grain {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 40;
-      opacity: 0.05;
-      background-image: radial-gradient(#4A3528 0.65px, transparent 0.65px);
-      background-size: 6px 6px;
-      mix-blend-mode: multiply;
-    }
-
-    /* Palco transformável (Pan + Zoom) */
     #world-stage {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 1120px;
-      height: 1120px;
+      width: 1000px;
+      height: 1000px;
       transform-origin: center center;
       will-change: transform;
     }
 
-    #village-svg {
+    /* Layer 0: Terreno Aquarelado Contínuo */
+    .terrain-img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      pointer-events: none;
       display: block;
-      overflow: visible;
     }
 
-    /* Animações orgânicas estilo Cats & Soup */
-    @keyframes floatSteam {
-      0% { transform: translateY(0) scale(0.82); opacity: 0; }
-      25% { opacity: 0.88; }
-      80% { opacity: 0.5; }
-      100% { transform: translateY(-30px) scale(1.18); opacity: 0; }
+    /* Estações (Layer 2 — ordenadas por z-index / eixo Y) */
+    .station-node {
+      position: absolute;
+      transform: translate(-50%, -55%);
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-cozy), filter 0.24s ease, opacity 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    @keyframes floatOnomatopoeia {
-      0%, 100% { transform: translateY(0) rotate(-4deg); opacity: 0.35; }
-      45% { transform: translateY(-10px) rotate(2deg); opacity: 0.96; }
-      75% { transform: translateY(-15px) rotate(-1deg); opacity: 0.7; }
+    .station-node.hidden-stage {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -55%) scale(0.8);
     }
 
-    @keyframes swayTree {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(1.4deg); }
+    .station-node:hover {
+      filter: drop-shadow(0 8px 12px rgba(74, 53, 40, 0.28));
+      transform: translate(-50%, -58%) scale(1.03);
+    }
+
+    .station-node:active {
+      transform: translate(-50%, -55%) scale(0.97);
+    }
+
+    .station-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 6px rgba(74, 53, 40, 0.18));
+      animation: breatheStation 4.4s ease-in-out infinite;
     }
 
     @keyframes breatheStation {
@@ -112,130 +170,185 @@
       50% { transform: scaleY(1.012); }
     }
 
-    @keyframes auraPulse {
-      0%, 100% { opacity: 0.45; transform: scale(0.97); }
-      50% { opacity: 0.85; transform: scale(1.04); }
-    }
-
-    .steam-1 { animation: floatSteam 3.2s ease-in-out infinite; }
-    .steam-2 { animation: floatSteam 3.9s ease-in-out 1.2s infinite; }
-
-    .onomatopoeia {
-      font-family: var(--font-display);
-      font-weight: 700;
-      fill: var(--ink-outline);
-      font-size: 17px;
-      letter-spacing: 0.6px;
-      animation: floatOnomatopoeia 3.4s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .onomatopoeia.delay { animation-delay: 1.6s; }
-
-    .tree-sway {
-      transform-box: fill-box;
-      transform-origin: bottom center;
-      animation: swayTree 5.6s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .tree-sway.alt { animation-delay: 2.1s; animation-duration: 6.4s; }
-
-    .station-group {
+    /* Plaquinha de Lote de Expansão */
+    .expansion-lot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 96px;
+      height: 62px;
       cursor: pointer;
-      transition: transform 0.24s var(--ease-cozy), filter 0.24s ease;
-      transform-box: fill-box;
-      transform-origin: bottom center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s var(--ease-cozy), opacity 0.3s ease;
     }
 
-    .station-group:hover {
-      filter: drop-shadow(0 10px 14px rgba(74, 53, 40, 0.24));
-      transform: translateY(-3px) scale(1.015);
+    .expansion-lot.hidden-stage {
+      opacity: 0;
+      pointer-events: none;
     }
 
-    .station-group:active {
-      transform: scale(0.97);
+    .expansion-lot:hover { transform: translate(-50%, -54%) scale(1.06); }
+
+    .lot-sign {
+      background: #D6A87C;
+      border: 2.4px solid var(--ink-outline);
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      box-shadow: 0 3px 0 #7C563B, 0 6px 10px rgba(74, 53, 40, 0.2);
+      position: relative;
     }
 
-    .station-sprite {
-      transform-box: fill-box;
-      transform-origin: bottom center;
-      animation: breatheStation 4.2s ease-in-out infinite;
+    .lot-sign::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 14px;
+      background: #8B5E3C;
+      border: 2px solid var(--ink-outline);
+      border-top: none;
+      border-radius: 0 0 3px 3px;
     }
+
+    /* Layer 3: Vida Diegética (Vapor, Onomatopeias, Aura de Foco) */
+    @keyframes floatSteam {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.9; }
+      80% { opacity: 0.45; }
+      100% { transform: translateY(-30px) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes floatWord {
+      0%, 100% { transform: translateY(0) rotate(-5deg); opacity: 0.3; }
+      45% { transform: translateY(-10px) rotate(3deg); opacity: 0.96; }
+      75% { transform: translateY(-14px) rotate(-1deg); opacity: 0.65; }
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.95); }
+      50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    .steam-puff {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 253, 248, 0.85);
+      filter: blur(1.5px);
+      pointer-events: none;
+      animation: floatSteam 3.2s ease-in-out infinite;
+    }
+
+    .steam-puff.s2 { width: 10px; height: 10px; animation-delay: 1.2s; }
+
+    .sound-word {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      background: rgba(250, 243, 232, 0.82);
+      border: 1.5px solid rgba(74, 53, 40, 0.35);
+      border-radius: 999px;
+      padding: 1px 7px;
+      pointer-events: none;
+      animation: floatWord 3.4s ease-in-out infinite;
+    }
+
+    .sound-word.delay { animation-delay: 1.6s; }
 
     .focus-aura {
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      transform-box: fill-box;
-      transform-origin: center;
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 260px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 230, 140, 0.85) 0%, rgba(232, 185, 84, 0.25) 55%, transparent 75%);
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
 
-    body.focus-running .focus-aura {
-      opacity: 0.72;
-      animation: auraPulse 2.6s ease-in-out infinite;
+    .app-shell.focus-running .focus-aura {
+      opacity: 1;
+      animation: auraPulse 2.4s ease-in-out infinite;
     }
 
-    /* HUD Superior */
+    /* Layer 4: HUD Flutuante (100% dentro do .app-shell — zero cortes!) */
     .hud-top {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
       z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-left-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
       pointer-events: none;
     }
 
     .hud-pill {
       pointer-events: auto;
       background: var(--surface-cream);
-      border: 2.5px solid var(--ink-outline);
-      border-radius: 22px;
-      padding: 8px 14px;
-      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18), 0 8px 18px rgba(74, 53, 40, 0.12);
+      border: 2.3px solid var(--ink-outline);
+      border-radius: 20px;
+      padding: 7px 12px;
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18), 0 6px 14px rgba(74, 53, 40, 0.12);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .village-badge {
       flex-direction: column;
       align-items: flex-start;
-      gap: 5px;
-      padding: 8px 15px;
+      gap: 4px;
+      padding: 7px 13px;
     }
 
     .village-title {
       font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-primary);
+      font-size: 14.5px;
+      font-weight: 800;
       line-height: 1.1;
     }
 
     .xp-row {
       display: flex;
       align-items: center;
-      gap: 7px;
-      width: 100%;
+      gap: 6px;
     }
 
     .xp-label {
       font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--semantic-xp);
     }
 
     .xp-track {
-      width: 112px;
-      height: 10px;
+      width: 96px;
+      height: 9px;
       background: var(--surface-parchment);
-      border: 1.8px solid var(--ink-outline);
+      border: 1.6px solid var(--ink-outline);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -245,111 +358,164 @@
       height: 100%;
       background: linear-gradient(90deg, #8FC277, #7FB069);
       border-radius: 999px;
-      transition: width 0.5s var(--ease-cozy);
+      transition: width 0.4s var(--ease-cozy);
     }
 
-    .hud-right-group {
+    /* Seletor discreto dos 3 Estágios (RF05) */
+    .stage-switcher {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(250, 243, 232, 0.94);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.16);
+    }
+
+    .stage-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .stage-btn.active {
+      background: var(--accent-terracotta);
+      color: #FFFDF8;
+    }
+
+    .hud-right-col {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
     }
 
     .coin-badge {
-      padding: 7px 14px 7px 10px;
+      padding: 6px 12px 6px 9px;
       font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 800;
     }
 
     .coin-icon {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #FFE082, #F2C14E 65%, #D99B26);
-      border: 2px solid var(--ink-outline);
+      border: 1.8px solid var(--ink-outline);
       display: grid;
       place-items: center;
-      font-size: 12px;
-    }
-
-    .quick-toggles {
-      display: flex;
-      gap: 8px;
-      pointer-events: auto;
+      font-size: 11px;
     }
 
     .mini-round-btn {
-      width: 38px;
-      height: 38px;
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--surface-cream);
-      border: 2.2px solid var(--ink-outline);
-      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18);
+      border: 2px solid var(--ink-outline);
+      box-shadow: 0 2.5px 0 rgba(74, 53, 40, 0.18);
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 15px;
+      font-weight: 800;
       color: var(--ink-primary);
-      transition: transform 0.16s var(--ease-cozy), background 0.2s;
+      transition: transform 0.15s var(--ease-cozy);
     }
 
-    .mini-round-btn:active { transform: translateY(2px) scale(0.95); }
+    .mini-round-btn:active { transform: translateY(2px) scale(0.94); }
     .mini-round-btn.active { background: #FFE8B6; }
 
+    /* Controles de zoom garantidos dentro da área segura */
     .zoom-controls {
-      position: fixed;
-      right: 14px;
+      position: absolute;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .nav-hint {
-      position: fixed;
-      top: 86px;
+    /* Banner de Modo Pausa ativo (RF01) */
+    .pause-banner {
+      position: absolute;
+      top: 96px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 18;
-      background: rgba(250, 243, 232, 0.94);
-      border: 1.8px solid var(--ink-outline);
+      z-index: 22;
+      background: #DCEBD5;
+      border: 2.2px solid var(--ink-outline);
       border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      pointer-events: none;
-      transition: opacity 0.6s ease;
+      padding: 6px 14px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: #35562E;
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18);
+      display: none;
+      align-items: center;
+      gap: 8px;
       white-space: nowrap;
     }
 
-    .nav-hint.hidden { opacity: 0; }
+    .app-shell.pause-running .pause-banner { display: inline-flex; }
 
-    /* HUD Inferior Flutuante */
+    /* HUD Inferior Flutuante (100% visível, nunca corta rótulos) */
     .hud-bottom {
-      position: fixed;
-      bottom: 14px;
-      left: 12px;
-      right: 12px;
+      position: absolute;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
       z-index: 20;
       display: flex;
-      justify-content: center;
-      align-items: flex-end;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
     }
 
-    .hud-bottom-inner {
+    .focus-test-bar {
+      display: none;
+      gap: 6px;
       pointer-events: auto;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
+    }
+
+    .app-shell.focus-running .focus-test-bar { display: flex; }
+
+    .micro-chip {
+      background: var(--surface-cream);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-terracotta);
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.16);
+    }
+
+    .micro-chip.green { color: #3D6935; }
+
+    .hud-dock {
+      pointer-events: auto;
       width: 100%;
-      max-width: 440px;
+      display: grid;
+      grid-template-columns: 58px 58px 1fr 52px 58px;
+      align-items: end;
+      gap: 4px;
     }
 
     .dock-item {
@@ -362,57 +528,50 @@
       cursor: pointer;
       color: var(--ink-primary);
       font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
     }
 
     .dock-circle {
-      width: 52px;
-      height: 52px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: var(--surface-cream);
-      border: 2.5px solid var(--ink-outline);
-      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.22), 0 6px 14px rgba(74, 53, 40, 0.14);
+      border: 2.3px solid var(--ink-outline);
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.2), 0 5px 12px rgba(74, 53, 40, 0.14);
       display: grid;
       place-items: center;
-      transition: transform 0.18s var(--ease-cozy);
+      transition: transform 0.16s var(--ease-cozy);
     }
 
-    .dock-item:active .dock-circle { transform: translateY(2px) scale(0.95); }
+    .dock-item:active .dock-circle { transform: translateY(2px) scale(0.94); }
 
     .dock-label {
-      background: rgba(250, 243, 232, 0.92);
-      padding: 1px 7px;
+      background: rgba(250, 243, 232, 0.94);
+      padding: 1px 5px;
       border-radius: 999px;
-      border: 1.5px solid rgba(74, 53, 40, 0.25);
-      line-height: 1.3;
-    }
-
-    .focus-cta-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 14px;
+      border: 1.4px solid rgba(74, 53, 40, 0.28);
+      line-height: 1.25;
+      white-space: nowrap;
     }
 
     .focus-cta {
+      align-self: center;
+      margin-bottom: 10px;
+      width: 100%;
       background: linear-gradient(180deg, #D59858 0%, #C28243 100%);
       color: #FFFDF8;
-      border: 2.5px solid var(--ink-outline);
+      border: 2.4px solid var(--ink-outline);
       border-radius: 999px;
-      padding: 13px 22px;
+      padding: 12px 10px;
       font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      box-shadow: 0 4px 0 #7C4E29, 0 8px 18px rgba(74, 53, 40, 0.2);
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #7C4E29, 0 6px 14px rgba(74, 53, 40, 0.2);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.15s var(--ease-cozy), box-shadow 0.15s ease;
+      text-align: center;
       white-space: nowrap;
+      transition: transform 0.15s var(--ease-cozy), box-shadow 0.15s ease;
     }
 
     .focus-cta:active {
@@ -422,115 +581,95 @@
 
     .focus-cta.running {
       background: linear-gradient(180deg, #D98260 0%, #C46B49 100%);
-      box-shadow: 0 4px 0 #82402A, 0 8px 18px rgba(74, 53, 40, 0.22);
+      box-shadow: 0 4px 0 #82402A;
     }
 
-    .sim-5s-chip {
-      background: var(--surface-cream);
-      border: 2px solid var(--ink-outline);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent-terracotta);
-      cursor: pointer;
-      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.18);
-      display: none;
-    }
-
-    body.focus-running .sim-5s-chip { display: inline-flex; align-items: center; gap: 4px; }
-
-    /* Modais & Folhas Inferiores Refinadas (Ponto 3) */
+    /* Modais / Folhas Inferiores (dentro do .app-shell) */
     .sheet-backdrop {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      background: rgba(74, 53, 40, 0.28);
+      background: rgba(74, 53, 40, 0.30);
       backdrop-filter: blur(3px);
       z-index: 30;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
 
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .cozy-sheet {
       width: 100%;
-      max-width: 430px;
       background: var(--surface-cream);
       border: 2.5px solid var(--ink-outline);
-      border-radius: 28px;
-      padding: 18px 20px 20px;
-      box-shadow: 0 6px 0 rgba(74, 53, 40, 0.18), 0 18px 36px rgba(74, 53, 40, 0.22);
-      transform: translateY(30px) scale(0.98);
-      transition: transform 0.28s var(--ease-cozy);
-      max-height: 82vh;
+      border-radius: 26px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 6px 0 rgba(74, 53, 40, 0.18), 0 16px 30px rgba(74, 53, 40, 0.22);
+      transform: translateY(24px);
+      transition: transform 0.25s var(--ease-cozy);
+      max-height: 82%;
       overflow-y: auto;
     }
 
-    .sheet-backdrop.open .cozy-sheet { transform: translateY(0) scale(1); }
+    .sheet-backdrop.open .cozy-sheet { transform: translateY(0); }
 
     .sheet-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .sheet-title {
       font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .close-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: var(--surface-cream-warm);
       border: 2px solid var(--ink-outline);
       font-family: var(--font-display);
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--ink-primary);
       cursor: pointer;
     }
 
     .sheet-desc {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ink-secondary);
-      line-height: 1.5;
-      margin-bottom: 14px;
+      line-height: 1.45;
+      margin-bottom: 12px;
     }
 
     .pill-row {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
 
     .choice-chip {
       flex: 1;
-      min-width: 82px;
-      padding: 10px 12px;
+      padding: 9px 8px;
       border-radius: 999px;
       border: 2px solid var(--ink-outline);
       background: var(--surface-cream-warm);
       font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--ink-primary);
       cursor: pointer;
-      transition: all 0.18s var(--ease-cozy);
     }
 
     .choice-chip.selected {
@@ -539,22 +678,28 @@
       box-shadow: 0 3px 0 #8E4730;
     }
 
-    /* Cards 2 colunas — Bloqueio & Loja (Refinado Ponto 3) */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
     .app-toggle-card {
       background: #FFFBF4;
       border: 2px solid var(--ink-outline);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
     }
 
@@ -566,13 +711,13 @@
 
     .app-toggle-name {
       font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
     }
 
     .cozy-switch {
-      width: 40px;
-      height: 22px;
+      width: 38px;
+      height: 21px;
       border-radius: 999px;
       background: var(--surface-parchment);
       border: 2px solid var(--ink-outline);
@@ -585,114 +730,107 @@
       position: absolute;
       top: 1px;
       left: 2px;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #FFFDF8;
       border: 1.8px solid var(--ink-outline);
       transition: transform 0.2s var(--ease-cozy);
     }
 
-    .app-toggle-card.on .cozy-switch {
-      background: var(--accent-sage);
-    }
-
-    .app-toggle-card.on .cozy-switch::after {
-      transform: translateX(16px);
-    }
+    .app-toggle-card.on .cozy-switch { background: var(--accent-sage); }
+    .app-toggle-card.on .cozy-switch::after { transform: translateX(15px); }
 
     .whitelist-box {
       background: #9BB88C;
-      border: 2.2px solid var(--ink-outline);
-      border-radius: 20px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border: 2px solid var(--ink-outline);
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 11px;
     }
 
     .whitelist-box-title {
       font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 800;
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .whitelist-item {
       background: var(--surface-cream);
-      border: 2px solid var(--ink-outline);
-      border-radius: 14px;
-      padding: 10px 8px;
+      border: 1.8px solid var(--ink-outline);
+      border-radius: 12px;
+      padding: 8px 6px;
       text-align: center;
       font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .shop-card {
       background: #FFFBF4;
       border: 2px solid var(--ink-outline);
-      border-radius: 20px;
-      padding: 12px 10px;
+      border-radius: 18px;
+      padding: 10px 8px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .shop-thumb {
-      width: 68px;
-      height: 68px;
+      width: 62px;
+      height: 62px;
       display: grid;
       place-items: center;
-      font-size: 38px;
+      font-size: 34px;
     }
 
     .shop-thumb img {
-      max-width: 68px;
-      max-height: 68px;
+      max-width: 62px;
+      max-height: 62px;
       object-fit: contain;
     }
 
     .shop-name {
       font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
     }
 
     .price-pill {
       background: var(--accent-caramel);
       color: #FFFDF8;
-      border: 2px solid var(--ink-outline);
+      border: 1.8px solid var(--ink-outline);
       border-radius: 999px;
-      padding: 3px 12px;
+      padding: 2px 10px;
       font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .cozy-card {
       background: var(--surface-cream-warm);
-      border: 2px solid rgba(74, 53, 40, 0.25);
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      border: 2px solid rgba(74, 53, 40, 0.24);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .cozy-card strong { font-family: var(--font-display); font-size: 15px; display: block; }
-    .cozy-card span { font-size: 12.5px; color: var(--ink-secondary); }
+    .cozy-card strong { font-family: var(--font-display); font-size: 14px; display: block; }
+    .cozy-card span { font-size: 12px; color: var(--ink-secondary); }
 
     .tag-soon {
       font-family: var(--font-display);
       font-size: 11px;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 999px;
       background: #EFE0C8;
       border: 1.5px solid var(--ink-outline);
@@ -702,14 +840,14 @@
 
     .primary-sheet-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border-radius: 999px;
-      border: 2.5px solid var(--ink-outline);
+      border: 2.3px solid var(--ink-outline);
       background: linear-gradient(180deg, #D59858 0%, #C28243 100%);
       color: #FFFDF8;
       font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 800;
       box-shadow: 0 4px 0 #7C4E29;
       cursor: pointer;
       margin-top: 4px;
@@ -717,21 +855,35 @@
 
     .primary-sheet-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #7C4E29; }
 
-    /* Histórico Semanal (Refinado Ponto 3) */
+    .secondary-sheet-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink-outline);
+      background: var(--surface-cream-warm);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 7px;
+    }
+
+    /* Gráfico Semanal (Tela 05) */
     .chart-frame {
       background: #FFFBF4;
-      border: 2.2px solid var(--ink-outline);
-      border-radius: 22px;
-      padding: 16px 12px 10px;
-      margin-bottom: 12px;
+      border: 2px solid var(--ink-outline);
+      border-radius: 20px;
+      padding: 14px 10px 8px;
+      margin-bottom: 10px;
     }
 
     .bar-chart {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 8px;
-      height: 125px;
+      gap: 6px;
+      height: 110px;
       border-bottom: 2px solid var(--ink-outline);
       padding: 0 4px;
     }
@@ -746,8 +898,8 @@
 
     .bar-fill {
       width: 100%;
-      max-width: 26px;
-      border-radius: 10px 10px 0 0;
+      max-width: 22px;
+      border-radius: 8px 8px 0 0;
       background: linear-gradient(180deg, #D59858, #C28243);
       border: 2px solid var(--ink-outline);
       border-bottom: none;
@@ -756,387 +908,408 @@
     .bar-days {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 4px 0;
+      gap: 6px;
+      padding-top: 5px;
       font-family: var(--font-display);
-      font-size: 12px;
-      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .bar-days span { flex: 1; text-align: center; }
 
     .stat-card {
       background: #FFFBF4;
-      border: 2.2px solid var(--ink-outline);
-      border-radius: 20px;
-      padding: 14px 10px;
+      border: 2px solid var(--ink-outline);
+      border-radius: 16px;
+      padding: 10px 6px;
       text-align: center;
     }
 
     .stat-value {
       font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: 800;
       margin-bottom: 2px;
     }
 
     .stat-label {
-      font-size: 12.5px;
+      font-size: 11px;
       color: var(--ink-secondary);
       font-weight: 700;
+      line-height: 1.2;
     }
 
-    /* Overlay Acolhedor de 5 Segundos (Refinado Ponto 3) */
+    /* Overlay Acolhedor de 5 Segundos (RF04 — dentro do .app-shell) */
     #reflex-overlay {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 50;
-      background: rgba(168, 196, 130, 0.35);
-      backdrop-filter: blur(8px);
+      z-index: 45;
+      background: rgba(168, 196, 130, 0.42);
+      backdrop-filter: blur(7px);
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
     }
 
     #reflex-overlay.open { display: flex; }
 
     .reflex-box {
-      max-width: 330px;
       width: 100%;
-      background: #FAF3E8;
-      border: 2.8px solid var(--ink-outline);
-      border-radius: 28px;
-      padding: 26px 22px 22px;
-      box-shadow: 0 8px 0 rgba(74, 53, 40, 0.18), 0 20px 40px rgba(74, 53, 40, 0.22);
+      max-width: 320px;
+      background: var(--surface-cream);
+      border: 2.6px solid var(--ink-outline);
+      border-radius: 26px;
+      padding: 24px 18px 20px;
+      box-shadow: 0 7px 0 rgba(74, 53, 40, 0.18), 0 18px 34px rgba(74, 53, 40, 0.22);
     }
 
     .reflex-count {
-      width: 72px;
-      height: 72px;
-      margin: 10px auto 14px;
+      width: 68px;
+      height: 68px;
+      margin: 10px auto 12px;
       border-radius: 50%;
       background: var(--accent-terracotta);
-      border: 2.8px solid var(--ink-outline);
+      border: 2.6px solid var(--ink-outline);
       display: grid;
       place-items: center;
       font-family: var(--font-display);
-      font-size: 34px;
-      font-weight: 700;
+      font-size: 32px;
+      font-weight: 800;
       color: #FFFDF8;
       box-shadow: 0 4px 0 #8E4730;
     }
 
     .reflex-box h2 {
       font-family: var(--font-display);
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1.2;
       margin-bottom: 6px;
     }
 
     .reflex-box p {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ink-secondary);
       line-height: 1.45;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="paper-grain"></div>
+  <button class="desktop-mode-btn" id="btn-view-mode">Tela Cheia</button>
 
-  <!-- HUD Superior -->
-  <header class="hud-top">
-    <div class="hud-pill village-badge">
-      <div class="village-title">Nv. 2 • Vila do Café</div>
-      <div class="xp-row">
-        <span class="xp-label">XP</span>
-        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+  <div class="app-shell" id="app-shell">
+    <!-- HUD Superior -->
+    <header class="hud-top">
+      <div class="hud-left-col">
+        <div class="hud-pill village-badge">
+          <div class="village-title" id="village-title">Estágio 2 • Vila do Café</div>
+          <div class="xp-row">
+            <span class="xp-label">XP</span>
+            <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+          </div>
+        </div>
+        <div class="stage-switcher" title="Visualizar evolução dos 3 estágios (RF05)">
+          <button class="stage-btn" data-stage="1">Est. 1</button>
+          <button class="stage-btn active" data-stage="2">Est. 2</button>
+          <button class="stage-btn" data-stage="3">Est. 3</button>
+        </div>
       </div>
-    </div>
 
-    <div class="hud-right-group">
-      <div class="hud-pill coin-badge">
-        <div class="coin-icon">☕</div>
-        <span id="coin-count">340</span>
-      </div>
-      <div class="quick-toggles">
+      <div class="hud-right-col">
+        <div class="hud-pill coin-badge">
+          <div class="coin-icon">☕</div>
+          <span id="coin-count">340</span>
+        </div>
         <button class="mini-round-btn" id="btn-sound" title="Som ambiente ASMR">🔇</button>
       </div>
+    </header>
+
+    <!-- Banner Modo Pausa (RF01) -->
+    <div class="pause-banner" id="pause-banner">
+      <span>🌿 Pausa: <strong id="pause-timer">05:00</strong></span>
+      <button id="btn-skip-pause" style="border:none;background:none;font-weight:800;color:#35562E;cursor:pointer;">✕</button>
     </div>
-  </header>
 
-  <div class="nav-hint" id="nav-hint">Arraste para explorar a Vila do Café • Toque em uma estação</div>
-
-  <!-- Controles de Zoom -->
-  <div class="zoom-controls">
-    <button class="mini-round-btn" id="zoom-in" title="Aproximar">+</button>
-    <button class="mini-round-btn" id="zoom-out" title="Afastar">−</button>
-    <button class="mini-round-btn" id="zoom-reset" title="Centralizar">⌖</button>
-  </div>
-
-  <!-- Mapa Vivo Navegável com Sprites Aquarelados -->
-  <main id="world-viewport">
-    <div id="world-stage">
-      <svg id="village-svg" viewBox="0 0 1120 1120" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="sunGlow" cx="76%" cy="18%" r="58%">
-            <stop offset="0%" stop-color="#FFF5C4" stop-opacity="0.72" />
-            <stop offset="60%" stop-color="#E6E9B0" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#9BB976" stop-opacity="0" />
-          </radialGradient>
-
-          <radialGradient id="focusGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FFE699" stop-opacity="0.9" />
-            <stop offset="65%" stop-color="#E8B954" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#E8B954" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-
-        <!-- Clareira em aquarela -->
-        <ellipse cx="560" cy="560" rx="500" ry="450" fill="#BDD496" opacity="0.7" />
-        <ellipse cx="550" cy="545" rx="400" ry="355" fill="#CFE3A8" opacity="0.58" />
-        <rect x="0" y="0" width="1120" height="1120" fill="url(#sunGlow)" />
-
-        <!-- Tufos sutis de grama -->
-        <g stroke="#7A9A5B" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75">
-          <path d="M350 380 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
-          <path d="M740 450 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
-          <path d="M440 740 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
-          <path d="M710 820 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
-          <path d="M240 670 q4 -9 9 -2 m-4 2 q5 -8 10 0" />
-        </g>
-
-        <!-- Caminhos de pedra e tábuas conectando as estações -->
-        <g id="paths" stroke="#4A3528" stroke-width="2" stroke-linejoin="round">
-          <!-- Pedras Torrefação -> Pavilhão -->
-          <ellipse cx="388" cy="455" rx="18" ry="11" fill="#DFD5C3" transform="rotate(-12 388 455)" />
-          <ellipse cx="425" cy="478" rx="20" ry="12" fill="#E6DDCC" transform="rotate(8 425 478)" />
-          <ellipse cx="462" cy="498" rx="17" ry="10" fill="#D9CEBC" transform="rotate(-8 462 498)" />
-
-          <!-- Tábuas Pavilhão -> Confeitaria -->
-          <g fill="#D6A87C">
-            <rect x="665" y="472" width="38" height="13" rx="4" transform="rotate(-24 684 478)" />
-            <rect x="692" y="458" width="38" height="13" rx="4" transform="rotate(-24 711 464)" />
-            <rect x="718" y="444" width="38" height="13" rx="4" transform="rotate(-24 737 450)" />
-          </g>
-
-          <!-- Tábuas Pavilhão -> Pátio de Leitura -->
-          <g fill="#CFA074">
-            <rect x="478" y="640" width="44" height="14" rx="4" transform="rotate(28 500 647)" />
-            <rect x="454" y="666" width="44" height="14" rx="4" transform="rotate(28 476 673)" />
-            <rect x="430" y="692" width="44" height="14" rx="4" transform="rotate(28 452 699)" />
-            <rect x="406" y="718" width="44" height="14" rx="4" transform="rotate(28 428 725)" />
-          </g>
-
-          <!-- Pedras Pavilhão -> Lote Sul -->
-          <ellipse cx="635" cy="672" rx="18" ry="11" fill="#E6DDCC" transform="rotate(14 635 672)" />
-          <ellipse cx="662" cy="702" rx="20" ry="12" fill="#DFD5C3" transform="rotate(-10 662 702)" />
-        </g>
-
-        <!-- Árvores ilustradas em aquarela (moldura da floresta) -->
-        <g id="forest-border">
-          <image class="tree-sway" href="../assets/stations/cozy_tree.png" x="120" y="80" width="165" height="225" />
-          <image class="tree-sway alt" href="../assets/stations/cozy_tree.png" x="480" y="40" width="175" height="235" />
-          <image class="tree-sway" href="../assets/stations/cozy_tree.png" x="820" y="85" width="170" height="230" />
-          <image class="tree-sway alt" href="../assets/stations/cozy_tree.png" x="35" y="410" width="155" height="210" />
-          <image class="tree-sway" href="../assets/stations/cozy_tree.png" x="920" y="430" width="160" height="215" />
-          <image class="tree-sway alt" href="../assets/stations/cozy_tree.png" x="850" y="810" width="165" height="220" />
-          <image class="tree-sway" href="../assets/stations/cozy_tree.png" x="95" y="820" width="165" height="220" />
-        </g>
-
-        <!-- LOTE DE EXPANSÃO NORTE -->
-        <g class="station-group" data-station="lote1" transform="translate(505, 255)">
-          <polygon points="82,0 164,44 82,88 0,44" fill="#B4CF8E" stroke="#7A9A5B" stroke-width="2.2" stroke-dasharray="6 5" />
-          <rect x="78" y="20" width="8" height="36" rx="2" fill="#9A6D4A" stroke="#4A3528" stroke-width="2" />
-          <polygon points="62,14 106,14 116,24 106,34 62,34" fill="#D6A87C" stroke="#4A3528" stroke-width="2.2" />
-          <text x="84" y="29" text-anchor="middle" font-family="Fredoka" font-size="15" font-weight="700" fill="#4A3528">+</text>
-        </g>
-
-        <!-- ESTAÇÃO 1: TORREFAÇÃO -->
-        <g class="station-group" data-station="torrefacao" transform="translate(205, 265)">
-          <ellipse cx="110" cy="186" rx="96" ry="38" fill="#4A3528" opacity="0.14" />
-          <image class="station-sprite" href="../assets/stations/coffee_roastery.png" x="0" y="0" width="225" height="212" />
-          <circle class="steam-2" cx="148" cy="24" r="8" fill="#FFFDF8" opacity="0.72" />
-          <text class="onomatopoeia delay" x="172" y="54">CRUNCH</text>
-        </g>
-
-        <!-- ESTAÇÃO 2: CONFEITARIA -->
-        <g class="station-group" data-station="confeitaria" transform="translate(705, 290)">
-          <ellipse cx="104" cy="198" rx="88" ry="36" fill="#4A3528" opacity="0.14" />
-          <image class="station-sprite" href="../assets/stations/bakery_stall.png" x="0" y="0" width="208" height="235" />
-        </g>
-
-        <!-- ESTAÇÃO 3: HORTA DE CAFÉ -->
-        <g class="station-group" data-station="horta" transform="translate(170, 505)">
-          <ellipse cx="115" cy="148" rx="102" ry="42" fill="#4A3528" opacity="0.13" />
-          <image class="station-sprite" href="../assets/stations/coffee_garden.png" x="0" y="0" width="230" height="180" />
-        </g>
-
-        <!-- ESTAÇÃO CENTRAL: PAVILHÃO DE ESPRESSO -->
-        <g class="station-group" data-station="espresso" transform="translate(415, 375)">
-          <ellipse class="focus-aura" cx="145" cy="165" rx="172" ry="108" fill="url(#focusGlow)" />
-          <ellipse cx="145" cy="260" rx="126" ry="48" fill="#4A3528" opacity="0.16" />
-          <image class="station-sprite" href="../assets/stations/espresso_pavilion.png" x="0" y="0" width="286" height="310" />
-          <!-- Vapor animado + onomatopeia FSHHH -->
-          <g class="steam-1" fill="none" stroke="#FFFDF8" stroke-width="3.6" stroke-linecap="round">
-            <path d="M135 162 Q126 146 136 132 Q144 120 136 108" />
-          </g>
-          <text class="onomatopoeia" x="218" y="132">FSHHH</text>
-        </g>
-
-        <!-- ESTAÇÃO 4: PÁTIO DE LEITURA -->
-        <g class="station-group" data-station="patio" transform="translate(215, 695)">
-          <ellipse cx="136" cy="166" rx="116" ry="46" fill="#4A3528" opacity="0.14" />
-          <image class="station-sprite" href="../assets/stations/reading_patio.png" x="0" y="0" width="272" height="196" />
-        </g>
-
-        <!-- LOTE DE EXPANSÃO SUL -->
-        <g class="station-group" data-station="lote2" transform="translate(615, 705)">
-          <polygon points="82,0 164,44 82,88 0,44" fill="#B4CF8E" stroke="#7A9A5B" stroke-width="2.2" stroke-dasharray="6 5" />
-          <rect x="78" y="20" width="8" height="36" rx="2" fill="#9A6D4A" stroke="#4A3528" stroke-width="2" />
-          <polygon points="62,14 106,14 116,24 106,34 62,34" fill="#D6A87C" stroke="#4A3528" stroke-width="2.2" />
-          <text x="84" y="29" text-anchor="middle" font-family="Fredoka" font-size="15" font-weight="700" fill="#4A3528">+</text>
-        </g>
-      </svg>
+    <!-- Controles de Zoom -->
+    <div class="zoom-controls">
+      <button class="mini-round-btn" id="zoom-in" title="Aproximar">+</button>
+      <button class="mini-round-btn" id="zoom-out" title="Afastar">−</button>
+      <button class="mini-round-btn" id="zoom-reset" title="Centralizar">⌖</button>
     </div>
-  </main>
 
-  <!-- HUD Inferior Flutuante -->
-  <nav class="hud-bottom">
-    <div class="hud-bottom-inner">
-      <button class="dock-item" data-modal="construir">
-        <span class="dock-circle">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="#D6A87C"/>
-          </svg>
-        </span>
-        <span class="dock-label">Construir</span>
-      </button>
+    <!-- Mapa Vivo Navegável (Camadas HTML <img> nativas sobre Terreno Aquarelado) -->
+    <main id="world-viewport">
+      <div id="world-stage">
+        <!-- Layer 0: Terreno Aquarelado -->
+        <img class="terrain-img" src="./assets/terrain_base.jpg" alt="Clareira da Vila do Café" draggable="false" />
 
-      <button class="dock-item" data-modal="bloqueio">
-        <span class="dock-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="11" width="16" height="10" rx="3" fill="#F2C14E" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-        </span>
-        <span class="dock-label">Bloqueio</span>
-      </button>
+        <!-- Lotes de Expansão (visíveis conforme o estágio) -->
+        <div class="expansion-lot" data-station="lote_norte" style="left:50%;top:23%;z-index:12;">
+          <div class="lot-sign">+</div>
+        </div>
+        <div class="expansion-lot" data-station="lote_sul" style="left:62%;top:72%;z-index:28;">
+          <div class="lot-sign">+</div>
+        </div>
+        <div class="expansion-lot hidden-stage" id="lot-torrefacao" data-station="lote_torrefacao" style="left:27%;top:32%;z-index:14;">
+          <div class="lot-sign">+</div>
+        </div>
+        <div class="expansion-lot hidden-stage" id="lot-confeitaria" data-station="lote_confeitaria" style="left:74%;top:32%;z-index:14;">
+          <div class="lot-sign">+</div>
+        </div>
+        <div class="expansion-lot hidden-stage" id="lot-patio" data-station="lote_patio" style="left:31%;top:73%;z-index:26;">
+          <div class="lot-sign">+</div>
+        </div>
 
-      <div class="focus-cta-wrap">
-        <button class="sim-5s-chip" id="btn-sim-5s">⏱ Simular Alerta 5s</button>
-        <button class="focus-cta" id="btn-focus">
-          <span id="focus-label">Foco • 25:00</span>
-        </button>
+        <!-- Estação: Torrefação (Estágio 2+) -->
+        <div class="station-node" data-station="torrefacao" data-min-stage="2" style="left:27%;top:31%;width:210px;z-index:18;">
+          <img class="station-img" src="./assets/coffee_roastery.png" alt="Torrefação Artesanal" draggable="false" />
+          <div class="steam-puff s2" style="right:42px;top:4px;"></div>
+          <div class="sound-word delay" style="right:-8px;top:16px;">CRUNCH</div>
+        </div>
+
+        <!-- Estação: Confeitaria (Estágio 3) -->
+        <div class="station-node" data-station="confeitaria" data-min-stage="3" style="left:75%;top:32%;width:195px;z-index:19;">
+          <img class="station-img" src="./assets/bakery_stall.png" alt="Confeitaria do Jardim" draggable="false" />
+        </div>
+
+        <!-- Estação Central: Pavilhão de Espresso (Estágio 1+) -->
+        <div class="station-node" data-station="espresso" data-min-stage="1" style="left:49%;top:45%;width:265px;z-index:24;">
+          <div class="focus-aura"></div>
+          <img class="station-img" src="./assets/espresso_pavilion.png" alt="Pavilhão de Espresso" draggable="false" />
+          <div class="steam-puff" style="left:110px;top:92px;"></div>
+          <div class="sound-word" style="right:10px;top:48px;">FSHHH</div>
+        </div>
+
+        <!-- Estação: Horta de Café (Estágio 1+) -->
+        <div class="station-node" data-station="horta" data-min-stage="1" style="left:21%;top:56%;width:205px;z-index:25;">
+          <img class="station-img" src="./assets/coffee_garden.png" alt="Horta de Café" draggable="false" />
+        </div>
+
+        <!-- Estação: Pátio de Leitura (Estágio 2+) -->
+        <div class="station-node" data-station="patio" data-min-stage="2" style="left:32%;top:72%;width:245px;z-index:30;">
+          <img class="station-img" src="./assets/reading_patio.png" alt="Pátio de Leitura" draggable="false" />
+        </div>
+      </div>
+    </main>
+
+    <!-- HUD Inferior Flutuante -->
+    <nav class="hud-bottom">
+      <div class="focus-test-bar">
+        <button class="micro-chip" id="btn-sim-5s">⏱ Simular Alerta 5s</button>
+        <button class="micro-chip green" id="btn-fast-finish">✓ Concluir Ciclo</button>
       </div>
 
-      <button class="dock-item" data-modal="loja">
-        <span class="dock-circle">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l2-5h14l2 5" fill="#CF7654" />
-            <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" fill="#FAF3E8" />
-            <rect x="9" y="13" width="6" height="7" fill="#D6A87C" />
-          </svg>
-        </span>
-        <span class="dock-label">Loja</span>
-      </button>
+      <div class="hud-dock">
+        <button class="dock-item" data-modal="construir">
+          <span class="dock-circle">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="#D6A87C"/>
+            </svg>
+          </span>
+          <span class="dock-label">Construir</span>
+        </button>
 
-      <button class="dock-item" data-modal="historico">
-        <span class="dock-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="13" width="4" height="7" rx="1" fill="#8FB387" />
-            <rect x="10" y="9" width="4" height="11" rx="1" fill="#E8B954" />
-            <rect x="16" y="5" width="4" height="15" rx="1" fill="#CF7654" />
-          </svg>
-        </span>
-        <span class="dock-label">Histórico</span>
-      </button>
+        <button class="dock-item" data-modal="bloqueio">
+          <span class="dock-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="3" fill="#F2C14E" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+          <span class="dock-label">Bloqueio</span>
+        </button>
+
+        <button class="focus-cta" id="btn-focus">Foco • 25:00</button>
+
+        <button class="dock-item" data-modal="loja">
+          <span class="dock-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l2-5h14l2 5" fill="#CF7654" />
+              <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" fill="#FAF3E8" />
+              <rect x="9" y="13" width="6" height="7" fill="#D6A87C" />
+            </svg>
+          </span>
+          <span class="dock-label">Loja</span>
+        </button>
+
+        <button class="dock-item" data-modal="historico">
+          <span class="dock-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A3528" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="13" width="4" height="7" rx="1" fill="#8FB387" />
+              <rect x="10" y="9" width="4" height="11" rx="1" fill="#E8B954" />
+              <rect x="16" y="5" width="4" height="15" rx="1" fill="#CF7654" />
+            </svg>
+          </span>
+          <span class="dock-label">Histórico</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Folha Inferior Dinâmica -->
+    <div class="sheet-backdrop" id="sheet-backdrop">
+      <div class="cozy-sheet" id="sheet-content"></div>
     </div>
-  </nav>
 
-  <!-- Folha Inferior Dinâmica -->
-  <div class="sheet-backdrop" id="sheet-backdrop">
-    <div class="cozy-sheet" id="sheet-content"></div>
-  </div>
-
-  <!-- Overlay Acolhedor de 5 Segundos (RF04 — Refinado Ponto 3) -->
-  <div id="reflex-overlay">
-    <div class="reflex-box">
-      <div style="font-size: 46px; line-height: 1;">☕</div>
-      <div class="reflex-count" id="reflex-count">5</div>
-      <h2>Seu café ainda está passando...</h2>
-      <p>Volte ao foco para concluir o ciclo sem perder suas Coffee Coins.</p>
-      <button class="primary-sheet-btn" id="btn-back-focus">Voltar ao Foco</button>
+    <!-- Overlay Acolhedor de 5 Segundos (RF04) -->
+    <div id="reflex-overlay">
+      <div class="reflex-box">
+        <div style="font-size: 42px; line-height: 1;">☕</div>
+        <div class="reflex-count" id="reflex-count">5</div>
+        <h2 id="reflex-title">Seu café ainda está passando...</h2>
+        <p id="reflex-msg">Aplicativo restrito detectado. Volte ao foco em até 5 segundos para manter seu ciclo ativo.</p>
+        <button class="primary-sheet-btn" id="btn-back-focus">Voltar ao Foco</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // ========= 1. PAN & ZOOM =========
+    const shell = document.getElementById('app-shell');
     const viewport = document.getElementById('world-viewport');
     const stage = document.getElementById('world-stage');
-    const navHint = document.getElementById('nav-hint');
 
-    let scale = window.innerWidth < 520 ? 0.76 : 0.90;
+    // ========= 1. MODO DESKTOP (9:16 vs TELA CHEIA) =========
+    const btnViewMode = document.getElementById('btn-view-mode');
+    btnViewMode.addEventListener('click', () => {
+      const full = document.body.classList.toggle('fullscreen-mode');
+      btnViewMode.textContent = full ? 'Modo Mobile (9:16)' : 'Tela Cheia';
+      setTimeout(resetCamera, 60);
+    });
+
+    // ========= 2. CÂMERA (PAN, ZOOM, PINCH E CLAMPING DINÂMICO) =========
+    const STAGE_SIZE = 1000;
+    let scale = 1;
+    let minScale = 0.85;
     let tx = 0;
-    let ty = -10;
+    let ty = 0;
     let isDragging = false;
     let dragMoved = false;
     let startX = 0;
     let startY = 0;
+    const activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    function computeMinScale() {
+      const rect = viewport.getBoundingClientRect();
+      return Math.max(rect.width / STAGE_SIZE, rect.height / STAGE_SIZE, 0.72);
+    }
 
     function applyTransform() {
-      const limit = 340 * scale;
-      tx = Math.max(-limit, Math.min(limit, tx));
-      ty = Math.max(-limit, Math.min(limit, ty));
+      const rect = viewport.getBoundingClientRect();
+      minScale = computeMinScale();
+      scale = Math.max(minScale, Math.min(2.1, scale));
+      const maxTx = Math.max(0, (STAGE_SIZE * scale - rect.width) / 2);
+      const maxTy = Math.max(0, (STAGE_SIZE * scale - rect.height) / 2);
+      tx = Math.max(-maxTx, Math.min(maxTx, tx));
+      ty = Math.max(-maxTy, Math.min(maxTy, ty));
       stage.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale})`;
     }
-    applyTransform();
 
-    function hideHint() { navHint.classList.add('hidden'); }
+    function resetCamera() {
+      minScale = computeMinScale();
+      scale = Math.max(minScale * 1.06, 0.92);
+      tx = 0;
+      ty = 18;
+      applyTransform();
+    }
+
+    window.addEventListener('resize', applyTransform);
+    resetCamera();
 
     viewport.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
-      isDragging = true;
-      dragMoved = false;
-      startX = e.clientX - tx;
-      startY = e.clientY - ty;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        dragMoved = false;
+        startX = e.clientX - tx;
+        startY = e.clientY - ty;
+      } else if (activePointers.size === 2) {
+        isDragging = false;
+        const pts = Array.from(activePointers.values());
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchStartScale = scale;
+      }
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activePointers.size === 2 && pinchStartDist > 0) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        scale = pinchStartScale * (dist / pinchStartDist);
+        dragMoved = true;
+        applyTransform();
+        return;
+      }
       if (!isDragging) return;
       const nx = e.clientX - startX;
       const ny = e.clientY - startY;
-      if (Math.hypot(nx - tx, ny - ty) > 6) {
-        dragMoved = true;
-        hideHint();
-      }
+      if (Math.hypot(nx - tx, ny - ty) > 6) dragMoved = true;
       tx = nx;
       ty = ny;
       applyTransform();
     });
 
-    window.addEventListener('pointerup', () => { isDragging = false; });
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+      if (activePointers.size === 0) isDragging = false;
+    }
+
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
 
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
-      hideHint();
-      const delta = e.deltaY > 0 ? -0.08 : 0.08;
-      scale = Math.max(0.55, Math.min(1.65, scale + delta));
+      scale += e.deltaY > 0 ? -0.10 : 0.10;
       applyTransform();
     }, { passive: false });
 
-    document.getElementById('zoom-in').addEventListener('click', () => { scale = Math.min(1.65, scale + 0.14); applyTransform(); });
-    document.getElementById('zoom-out').addEventListener('click', () => { scale = Math.max(0.55, scale - 0.14); applyTransform(); });
-    document.getElementById('zoom-reset').addEventListener('click', () => {
-      scale = window.innerWidth < 520 ? 0.76 : 0.90;
-      tx = 0; ty = -10;
-      applyTransform();
-    });
+    document.getElementById('zoom-in').addEventListener('click', () => { scale += 0.16; applyTransform(); });
+    document.getElementById('zoom-out').addEventListener('click', () => { scale -= 0.16; applyTransform(); });
+    document.getElementById('zoom-reset').addEventListener('click', resetCamera);
 
-    // ========= 2. SOM ASMR SINTÉTICO =========
+    // ========= 3. EVOLUÇÃO DOS 3 ESTÁGIOS (RF05) =========
+    const STAGE_NAMES = {
+      1: 'Estágio 1 • Cafeteria Inicial',
+      2: 'Estágio 2 • Vila do Café',
+      3: 'Estágio 3 • Vila Completa'
+    };
+    const STAGE_XP = { 1: '35%', 2: '68%', 3: '100%' };
+    let currentStage = 2;
+
+    function setStage(stageNum) {
+      currentStage = stageNum;
+      document.getElementById('village-title').textContent = STAGE_NAMES[stageNum];
+      document.getElementById('xp-fill').style.width = STAGE_XP[stageNum];
+      document.querySelectorAll('.stage-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.stage) === stageNum);
+      });
+
+      document.querySelectorAll('.station-node').forEach((node) => {
+        const minSt = Number(node.dataset.minStage || 1);
+        node.classList.toggle('hidden-stage', stageNum < minSt);
+      });
+
+      document.getElementById('lot-torrefacao').classList.toggle('hidden-stage', stageNum >= 2);
+      document.getElementById('lot-patio').classList.toggle('hidden-stage', stageNum >= 2);
+      document.getElementById('lot-confeitaria').classList.toggle('hidden-stage', stageNum >= 3);
+    }
+
+    document.querySelectorAll('.stage-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setStage(Number(btn.dataset.stage));
+        playCozyChime(523.25);
+      });
+    });
+    setStage(2);
+
+    // ========= 4. SOM ASMR SINTÉTICO (100% OFFLINE) =========
     let audioCtx = null;
     let ambientNode = null;
     let soundOn = false;
@@ -1154,12 +1327,12 @@
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.36);
+      osc.stop(audioCtx.currentTime + 0.34);
     }
 
     btnSound.addEventListener('click', () => {
@@ -1176,16 +1349,16 @@
           const white = Math.random() * 2 - 1;
           data[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = data[i];
-          data[i] *= 0.22;
+          data[i] *= 0.2;
         }
         const src = audioCtx.createBufferSource();
         src.buffer = buffer;
         src.loop = true;
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 420;
+        filter.frequency.value = 400;
         const gain = audioCtx.createGain();
-        gain.gain.value = 0.25;
+        gain.gain.value = 0.24;
         src.connect(filter);
         filter.connect(gain);
         gain.connect(audioCtx.destination);
@@ -1198,43 +1371,18 @@
       }
     });
 
-    // ========= 3. INSPEÇÃO DAS ESTAÇÕES =========
+    // ========= 5. FOLHAS INFERIORES & ESTAÇÕES =========
     const STATIONS = {
-      espresso: {
-        icon: '☕', name: 'Pavilhão de Espresso', level: 'Nível 2',
-        desc: 'O coração da Vila do Café. Durante cada sessão de foco, a máquina prepara espressos artesanais e gera Coffee Coins.',
-        sound: 'Vapor suave (FSHHH)'
-      },
-      torrefacao: {
-        icon: '🫘', name: 'Torrefação Artesanal', level: 'Nível 1',
-        desc: 'Onde os grãos colhidos são torrados lentamente com aroma acolhedor.',
-        sound: 'Estalo de grãos (CRUNCH)'
-      },
-      confeitaria: {
-        icon: '🥐', name: 'Confeitaria do Jardim', level: 'Nível 1',
-        desc: 'Vitrine iluminada por varal de luzes com croissants e bolos fresquinhos.',
-        sound: 'Ambiente acolhedor'
-      },
-      horta: {
-        icon: '🌿', name: 'Horta de Café', level: 'Nível 1',
-        desc: 'Arbustos de café cultivados no jardim para abastecer a torrefação.',
-        sound: 'Brisa nas folhas'
-      },
-      patio: {
-        icon: '📖', name: 'Pátio de Leitura', level: 'Nível 2',
-        desc: 'Mesas ao ar livre com guarda-sol e lampiões onde visitantes estudam e relaxam.',
-        sound: 'Páginas virando'
-      },
-      lote1: {
-        icon: '🪧', name: 'Terreno de Expansão', level: 'Disponível',
-        desc: 'Espaço reservado para novas estações e melhorias da Vila do Café.',
-        sound: null
-      },
-      lote2: {
-        icon: '🪧', name: 'Terreno de Expansão', level: 'Disponível',
-        desc: 'Espaço reservado para ampliar o jardim e construir novas estruturas no futuro.',
-        sound: null
-      }
+      espresso: { icon: '☕', name: 'Pavilhão de Espresso', stage: 'Estágio 1+', desc: 'Coração da Vila do Café. Durante cada sessão de foco, a máquina prepara espressos artesanais e gera Coffee Coins.', sound: 'Vapor suave (FSHHH)' },
+      horta: { icon: '🌿', name: 'Horta de Café', stage: 'Estágio 1+', desc: 'Arbustos de café cultivados no jardim para abastecer a torrefação.', sound: 'Brisa nas folhas' },
+      torrefacao: { icon: '🫘', name: 'Torrefação Artesanal', stage: 'Estágio 2+', desc: 'Onde os grãos colhidos são torrados lentamente com aroma acolhedor.', sound: 'Estalo de grãos (CRUNCH)' },
+      patio: { icon: '📖', name: 'Pátio de Leitura', stage: 'Estágio 2+', desc: 'Mesas ao ar livre com guarda-sol e lampiões onde visitantes estudam e descansam.', sound: 'Páginas virando' },
+      confeitaria: { icon: '🥐', name: 'Confeitaria do Jardim', stage: 'Estágio 3', desc: 'Vitrine sob varal de luzes com croissants e bolos fresquinhos.', sound: 'Ambiente acolhedor' },
+      lote_norte: { icon: '🪧', name: 'Terreno de Expansão', stage: 'Disponível', desc: 'Espaço reservado para novas estações futuras da Vila do Café.', sound: null },
+      lote_sul: { icon: '🪧', name: 'Terreno de Expansão', stage: 'Disponível', desc: 'Espaço reservado para ampliar o jardim com novas construções.', sound: null },
+      lote_torrefacao: { icon: '🪧', name: 'Lote da Torrefação', stage: 'Desbloqueia no Estágio 2', desc: 'Evolua para o Estágio 2 (use o seletor no topo para pré-visualizar) para ver a Torrefação Artesanal.', sound: null },
+      lote_patio: { icon: '🪧', name: 'Lote do Pátio de Leitura', stage: 'Desbloqueia no Estágio 2', desc: 'Evolua para o Estágio 2 para ver o Pátio de Leitura com visitantes.', sound: null },
+      lote_confeitaria: { icon: '🪧', name: 'Lote da Confeitaria', stage: 'Desbloqueia no Estágio 3', desc: 'Evolua para o Estágio 3 para ver a Confeitaria com varal de luzes.', sound: null }
     };
 
     const backdrop = document.getElementById('sheet-backdrop');
@@ -1250,10 +1398,9 @@
     function closeSheet() { backdrop.classList.remove('open'); }
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSheet(); });
 
-    document.querySelectorAll('.station-group').forEach((el) => {
+    document.querySelectorAll('.station-node, .expansion-lot').forEach((el) => {
       el.addEventListener('click', () => {
         if (dragMoved) return;
-        hideHint();
         playCozyChime(493.88);
         const st = STATIONS[el.dataset.station];
         openSheet(`
@@ -1263,27 +1410,37 @@
           </div>
           <p class="sheet-desc">${st.desc}</p>
           <div class="cozy-card">
-            <div><strong>Status da Estação</strong><span>${st.level}</span></div>
+            <div><strong>Estágio</strong><span>${st.stage}</span></div>
             <span class="tag-soon">Melhorias em breve</span>
           </div>
           ${st.sound ? `
           <div class="cozy-card">
-            <div><strong>Áudio ASMR da Estação</strong><span>${st.sound}</span></div>
+            <div><strong>Áudio ASMR</strong><span>${st.sound}</span></div>
             <span class="tag-soon">Ativo</span>
           </div>` : ''}
         `);
       });
     });
 
-    // ========= 4. TEMPORIZADOR DE FOCO & ALERTA 5s =========
+    // ========= 6. FOCO, PAUSA 5 MIN (RF01) & ALERTA 5s (RF04) =========
+    const CYCLES = {
+      25: { focus: 25, pause: 5, coins: 50 },
+      45: { focus: 45, pause: 10, coins: 90 },
+      60: { focus: 60, pause: 15, coins: 120 }
+    };
+
     let selectedMinutes = 25;
     let remainingSec = 25 * 60;
     let timerInterval = null;
+    let pauseInterval = null;
+    let pauseSec = 5 * 60;
     let coins = 340;
+    let avoidedCount = 27;
+    let sessionAvoided = 0;
 
     const btnFocus = document.getElementById('btn-focus');
-    const focusLabel = document.getElementById('focus-label');
     const coinEl = document.getElementById('coin-count');
+    const pauseTimerEl = document.getElementById('pause-timer');
 
     function formatTime(sec) {
       return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
@@ -1291,21 +1448,43 @@
 
     function updateFocusBtn() {
       if (timerInterval) {
-        focusLabel.textContent = `Focando • ${formatTime(remainingSec)}`;
+        btnFocus.textContent = `Foco • ${formatTime(remainingSec)}`;
         btnFocus.classList.add('running');
-        document.body.classList.add('focus-running');
+        shell.classList.add('focus-running');
       } else {
-        focusLabel.textContent = `Foco • ${String(selectedMinutes).padStart(2, '0')}:00`;
+        btnFocus.textContent = `Foco • ${String(selectedMinutes).padStart(2, '0')}:00`;
         btnFocus.classList.remove('running');
-        document.body.classList.remove('focus-running');
+        shell.classList.remove('focus-running');
       }
     }
 
+    function stopPause() {
+      clearInterval(pauseInterval);
+      pauseInterval = null;
+      shell.classList.remove('pause-running');
+    }
+
+    function startPause(mins) {
+      stopPause();
+      pauseSec = mins * 60;
+      pauseTimerEl.textContent = formatTime(pauseSec);
+      shell.classList.add('pause-running');
+      pauseInterval = setInterval(() => {
+        pauseSec--;
+        pauseTimerEl.textContent = formatTime(Math.max(0, pauseSec));
+        if (pauseSec <= 0) stopPause();
+      }, 1000);
+    }
+
+    document.getElementById('btn-skip-pause').addEventListener('click', stopPause);
+
     function startFocus() {
+      stopPause();
+      sessionAvoided = 0;
       remainingSec = selectedMinutes * 60;
       timerInterval = setInterval(() => {
         remainingSec--;
-        if (remainingSec <= 0) { stopFocus(true); return; }
+        if (remainingSec <= 0) { finishFocus(true); return; }
         updateFocusBtn();
       }, 1000);
       updateFocusBtn();
@@ -1313,12 +1492,13 @@
       closeSheet();
     }
 
-    function stopFocus(completed = false) {
+    function finishFocus(completed = false) {
       clearInterval(timerInterval);
       timerInterval = null;
       updateFocusBtn();
       if (completed) {
-        coins += 25;
+        const cfg = CYCLES[selectedMinutes];
+        coins += cfg.coins;
         coinEl.textContent = coins;
         playCozyChime(783.99);
         openSheet(`
@@ -1326,11 +1506,25 @@
             <div class="sheet-title">☕ Ciclo Concluído!</div>
             <button class="close-btn">×</button>
           </div>
-          <p class="sheet-desc">Excelente foco! Sua cafeteria preparou uma nova fornada e você ganhou <strong>+25 Coffee Coins</strong>.</p>
-          <button class="primary-sheet-btn" onclick="document.getElementById('sheet-backdrop').classList.remove('open')">Continuar na Vila</button>
+          <div class="cozy-card">
+            <div><strong>Resumo da Sessão</strong><span>${cfg.focus} min focados • ${sessionAvoided} reflexos evitados</span></div>
+            <span class="tag-soon" style="background:#FFE6A3;color:#4A3528;">+${cfg.coins} ☕</span>
+          </div>
+          <p class="sheet-desc">Que tal descansar um pouco enquanto a cafeteria esfria a máquina?</p>
+          <button class="primary-sheet-btn" id="btn-start-pause">Iniciar Pausa (${String(cfg.pause).padStart(2, '0')}:00)</button>
+          <button class="secondary-sheet-btn" id="btn-open-shop-after">Ver Loja da Vila</button>
         `);
+        document.getElementById('btn-start-pause').addEventListener('click', () => {
+          closeSheet();
+          startPause(cfg.pause);
+        });
+        document.getElementById('btn-open-shop-after').addEventListener('click', () => {
+          openModal('loja');
+        });
       }
     }
+
+    document.getElementById('btn-fast-finish').addEventListener('click', () => finishFocus(true));
 
     btnFocus.addEventListener('click', () => {
       if (timerInterval) {
@@ -1342,22 +1536,22 @@
           <p class="sheet-desc">Faltam <strong>${formatTime(remainingSec)}</strong> para concluir seu ciclo e ganhar Coffee Coins.</p>
           <button class="primary-sheet-btn" id="btn-stop-now" style="background:linear-gradient(180deg,#D98260,#C46B49);">Encerrar Sessão</button>
         `);
-        document.getElementById('btn-stop-now').addEventListener('click', () => { stopFocus(false); closeSheet(); });
+        document.getElementById('btn-stop-now').addEventListener('click', () => { finishFocus(false); closeSheet(); });
         return;
       }
 
       openSheet(`
         <div class="sheet-header">
-          <div class="sheet-title">☕ Iniciar Sessão de Foco</div>
+          <div class="sheet-title">☕ Configurar Sessão de Foco</div>
           <button class="close-btn">×</button>
         </div>
-        <p class="sheet-desc">Escolha a duração do ciclo. Enquanto você foca, a Vila do Café permanece viva preparando bebidas.</p>
+        <p class="sheet-desc">Escolha o ciclo Pomodoro (foco / pausa). Durante a sessão, os apps selecionados ficam bloqueados.</p>
         <div class="pill-row">
-          <button class="choice-chip ${selectedMinutes === 25 ? 'selected' : ''}" data-min="25">25 min</button>
-          <button class="choice-chip ${selectedMinutes === 45 ? 'selected' : ''}" data-min="45">45 min</button>
-          <button class="choice-chip ${selectedMinutes === 60 ? 'selected' : ''}" data-min="60">60 min</button>
+          <button class="choice-chip ${selectedMinutes === 25 ? 'selected' : ''}" data-min="25">25 / 5m</button>
+          <button class="choice-chip ${selectedMinutes === 45 ? 'selected' : ''}" data-min="45">45 / 10m</button>
+          <button class="choice-chip ${selectedMinutes === 60 ? 'selected' : ''}" data-min="60">60 / 15m</button>
         </div>
-        <button class="primary-sheet-btn" id="btn-start-focus">Começar Agora</button>
+        <button class="primary-sheet-btn" id="btn-start-focus">Iniciar Foco</button>
       `);
 
       sheetContent.querySelectorAll('.choice-chip').forEach((chip) => {
@@ -1372,179 +1566,212 @@
       document.getElementById('btn-start-focus').addEventListener('click', startFocus);
     });
 
+    // Overlay de Tolerância de 5 Segundos (RF04)
     const reflexOverlay = document.getElementById('reflex-overlay');
     const reflexCountEl = document.getElementById('reflex-count');
+    const reflexTitleEl = document.getElementById('reflex-title');
+    const reflexMsgEl = document.getElementById('reflex-msg');
+    const btnBackFocus = document.getElementById('btn-back-focus');
     let reflexTimer = null;
+    let reflexExpired = false;
 
     function openReflexOverlay() {
       let count = 5;
+      reflexExpired = false;
       reflexCountEl.textContent = count;
+      reflexTitleEl.textContent = 'Seu café ainda está passando...';
+      reflexMsgEl.textContent = 'Aplicativo restrito detectado. Volte ao foco em até 5 segundos para manter seu ciclo ativo.';
+      btnBackFocus.textContent = 'Voltar ao Foco';
       reflexOverlay.classList.add('open');
+
       clearInterval(reflexTimer);
       reflexTimer = setInterval(() => {
         count--;
         reflexCountEl.textContent = Math.max(0, count);
-        if (count <= 0) clearInterval(reflexTimer);
+        if (count <= 0) {
+          clearInterval(reflexTimer);
+          reflexExpired = true;
+          reflexTitleEl.textContent = 'Ciclo interrompido';
+          reflexMsgEl.textContent = 'O tempo de tolerância de 5 segundos terminou. Tudo bem — você pode iniciar um novo ciclo quando quiser.';
+          btnBackFocus.textContent = 'Voltar para a Vila';
+          if (timerInterval) finishFocus(false);
+        }
       }, 1000);
     }
 
     document.getElementById('btn-sim-5s').addEventListener('click', openReflexOverlay);
-    document.getElementById('btn-back-focus').addEventListener('click', () => {
+    btnBackFocus.addEventListener('click', () => {
       clearInterval(reflexTimer);
       reflexOverlay.classList.remove('open');
-      playCozyChime(587.33);
+      if (!reflexExpired) {
+        avoidedCount++;
+        sessionAvoided++;
+        playCozyChime(587.33);
+      }
     });
 
-    // ========= 5. MODAIS DA BARRA INFERIOR (REFINADOS PONTO 3) =========
-    const blockState = {
-      redes: true,
-      videos: true,
-      instagram: true,
-      tiktok: true,
-      youtube: false,
-      mensagens: false
-    };
+    // ========= 7. MODAIS DA BARRA INFERIOR =========
+    const blockState = { redes: true, videos: true, instagram: true, tiktok: true, youtube: false, mensagens: false };
+
+    function openModal(type) {
+      playCozyChime(440);
+      if (type === 'construir') {
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">🔨 Construir & Estágios</div>
+            <button class="close-btn">×</button>
+          </div>
+          <p class="sheet-desc">Alterne o estágio visual da cafeteria (RF05). A mecânica de compra e melhorias individuais entra na próxima etapa.</p>
+          <div class="pill-row">
+            <button class="choice-chip ${currentStage === 1 ? 'selected' : ''}" data-st="1">Estágio 1</button>
+            <button class="choice-chip ${currentStage === 2 ? 'selected' : ''}" data-st="2">Estágio 2</button>
+            <button class="choice-chip ${currentStage === 3 ? 'selected' : ''}" data-st="3">Estágio 3</button>
+          </div>
+          <div class="cozy-card">
+            <div><strong>Estágio 1:</strong><span>Pavilhão de Espresso + Horta</span></div>
+            <span class="tag-soon">Inicial</span>
+          </div>
+          <div class="cozy-card">
+            <div><strong>Estágio 2:</strong><span>+ Torrefação + Pátio de Leitura</span></div>
+            <span class="tag-soon">Artesanal</span>
+          </div>
+          <div class="cozy-card">
+            <div><strong>Estágio 3:</strong><span>+ Confeitaria com varal de luzes</span></div>
+            <span class="tag-soon">Completa</span>
+          </div>
+        `);
+        sheetContent.querySelectorAll('[data-st]').forEach((b) => {
+          b.addEventListener('click', () => {
+            setStage(Number(b.dataset.st));
+            openModal('construir');
+          });
+        });
+      } else if (type === 'bloqueio') {
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">🔒 Bloqueio e Whitelist</div>
+            <button class="close-btn">×</button>
+          </div>
+          <div class="pill-row">
+            <button class="choice-chip ${blockState.redes ? 'selected' : ''}" id="chip-redes">Redes Sociais</button>
+            <button class="choice-chip ${blockState.videos ? 'selected' : ''}" id="chip-videos">Vídeos Curtos</button>
+          </div>
+          <div class="grid-2">
+            <div class="app-toggle-card ${blockState.instagram ? 'on' : ''}" data-app="instagram">
+              <div class="app-toggle-top"><span>📷</span><div class="cozy-switch"></div></div>
+              <div class="app-toggle-name">Instagram</div>
+            </div>
+            <div class="app-toggle-card ${blockState.tiktok ? 'on' : ''}" data-app="tiktok">
+              <div class="app-toggle-top"><span>🎵</span><div class="cozy-switch"></div></div>
+              <div class="app-toggle-name">TikTok</div>
+            </div>
+            <div class="app-toggle-card ${blockState.youtube ? 'on' : ''}" data-app="youtube">
+              <div class="app-toggle-top"><span>▶️</span><div class="cozy-switch"></div></div>
+              <div class="app-toggle-name">YouTube Shorts</div>
+            </div>
+            <div class="app-toggle-card ${blockState.mensagens ? 'on' : ''}" data-app="mensagens">
+              <div class="app-toggle-top"><span>💬</span><div class="cozy-switch"></div></div>
+              <div class="app-toggle-name">Mensagens</div>
+            </div>
+          </div>
+          <div class="whitelist-box">
+            <div class="whitelist-box-title">Whitelist (Liberados)</div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="whitelist-item">☕ Trabalho / Suporte</div>
+              <div class="whitelist-item">🏡 Família</div>
+            </div>
+          </div>
+          <button class="primary-sheet-btn" id="btn-test-overlay">Testar Barreira de 5 Segundos</button>
+        `);
+        document.getElementById('chip-redes').addEventListener('click', (e) => {
+          blockState.redes = !blockState.redes;
+          e.target.classList.toggle('selected', blockState.redes);
+        });
+        document.getElementById('chip-videos').addEventListener('click', (e) => {
+          blockState.videos = !blockState.videos;
+          e.target.classList.toggle('selected', blockState.videos);
+        });
+        sheetContent.querySelectorAll('.app-toggle-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const app = card.dataset.app;
+            blockState[app] = !blockState[app];
+            card.classList.toggle('on', blockState[app]);
+          });
+        });
+        document.getElementById('btn-test-overlay').addEventListener('click', () => {
+          closeSheet();
+          openReflexOverlay();
+        });
+      } else if (type === 'loja') {
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">🏪 Loja da Vila</div>
+            <button class="close-btn">×</button>
+          </div>
+          <div class="grid-2">
+            <div class="shop-card">
+              <div class="shop-thumb"><img src="./assets/coffee_roastery.png" alt="Torrefação" /></div>
+              <div class="shop-name">Torrefação Artesanal</div>
+              <div class="price-pill">☕ 150</div>
+            </div>
+            <div class="shop-card">
+              <div class="shop-thumb"><img src="./assets/espresso_pavilion.png" alt="Pavilhão" /></div>
+              <div class="shop-name">Toldo Verde-Sálvia</div>
+              <div class="price-pill">☕ 180</div>
+            </div>
+            <div class="shop-card">
+              <div class="shop-thumb"><img src="./assets/coffee_garden.png" alt="Horta" /></div>
+              <div class="shop-name">Horta Expandida</div>
+              <div class="price-pill">☕ 90</div>
+            </div>
+            <div class="shop-card">
+              <div class="shop-thumb"><img src="./assets/bakery_stall.png" alt="Confeitaria" /></div>
+              <div class="shop-name">Confeitaria do Jardim</div>
+              <div class="price-pill">☕ 220</div>
+            </div>
+          </div>
+          <p class="sheet-desc" style="margin-bottom:0;text-align:center;">Catálogo visual — compras serão ativadas na etapa de melhorias.</p>
+        `);
+      } else if (type === 'historico') {
+        openSheet(`
+          <div class="sheet-header">
+            <div class="sheet-title">📊 Histórico Local</div>
+            <button class="close-btn">×</button>
+          </div>
+          <div class="chart-frame">
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-fill" style="height:52%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:68%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:92%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:44%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:78%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:56%"></div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:34%"></div></div>
+            </div>
+            <div class="bar-days">
+              <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:0;">
+            <div class="stat-card">
+              <div class="stat-value">12h 30m</div>
+              <div class="stat-label">☕ Focados</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${avoidedCount}</div>
+              <div class="stat-label">🛡️ Evitadas</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">~2h 15m</div>
+              <div class="stat-label">⏳ Preservado</div>
+            </div>
+          </div>
+        `);
+      }
+    }
 
     document.querySelectorAll('.dock-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        playCozyChime(440);
-        const type = btn.dataset.modal;
-        if (type === 'construir') {
-          openSheet(`
-            <div class="sheet-header">
-              <div class="sheet-title">🔨 Construir & Melhorar</div>
-              <button class="close-btn">×</button>
-            </div>
-            <p class="sheet-desc">Nesta etapa estamos fechando o estilo visual e os sprites da Vila do Café. O sistema de melhorias e novas construções entra na próxima fase.</p>
-            <div class="cozy-card">
-              <div><strong>Estufa de Chá & Matcha</strong><span>Lote norte da clareira</span></div>
-              <span class="tag-soon">Em breve</span>
-            </div>
-            <div class="cozy-card">
-              <div><strong>Livraria da Vila</strong><span>Estação de descanso & XP</span></div>
-              <span class="tag-soon">Em breve</span>
-            </div>
-          `);
-        } else if (type === 'bloqueio') {
-          openSheet(`
-            <div class="sheet-header">
-              <div class="sheet-title">🔒 Bloqueio e Whitelist</div>
-              <button class="close-btn">×</button>
-            </div>
-            <div class="pill-row">
-              <button class="choice-chip ${blockState.redes ? 'selected' : ''}" id="chip-redes">Redes Sociais</button>
-              <button class="choice-chip ${blockState.videos ? 'selected' : ''}" id="chip-videos">Vídeos Curtos</button>
-            </div>
-            <div class="grid-2">
-              <div class="app-toggle-card ${blockState.instagram ? 'on' : ''}" data-app="instagram">
-                <div class="app-toggle-top"><span>📷</span><div class="cozy-switch"></div></div>
-                <div class="app-toggle-name">Instagram</div>
-              </div>
-              <div class="app-toggle-card ${blockState.tiktok ? 'on' : ''}" data-app="tiktok">
-                <div class="app-toggle-top"><span>🎵</span><div class="cozy-switch"></div></div>
-                <div class="app-toggle-name">TikTok</div>
-              </div>
-              <div class="app-toggle-card ${blockState.youtube ? 'on' : ''}" data-app="youtube">
-                <div class="app-toggle-top"><span>▶️</span><div class="cozy-switch"></div></div>
-                <div class="app-toggle-name">YouTube Shorts</div>
-              </div>
-              <div class="app-toggle-card ${blockState.mensagens ? 'on' : ''}" data-app="mensagens">
-                <div class="app-toggle-top"><span>💬</span><div class="cozy-switch"></div></div>
-                <div class="app-toggle-name">Mensagens</div>
-              </div>
-            </div>
-            <div class="whitelist-box">
-              <div class="whitelist-box-title">Whitelist (Liberados)</div>
-              <div class="grid-2" style="margin-bottom:0;">
-                <div class="whitelist-item">☕ Trabalho</div>
-                <div class="whitelist-item">🏡 Família</div>
-              </div>
-            </div>
-            <button class="primary-sheet-btn" id="btn-test-overlay">Testar Barreira de 5 Segundos</button>
-          `);
-
-          document.getElementById('chip-redes').addEventListener('click', (e) => {
-            blockState.redes = !blockState.redes;
-            e.target.classList.toggle('selected', blockState.redes);
-          });
-          document.getElementById('chip-videos').addEventListener('click', (e) => {
-            blockState.videos = !blockState.videos;
-            e.target.classList.toggle('selected', blockState.videos);
-          });
-          sheetContent.querySelectorAll('.app-toggle-card').forEach((card) => {
-            card.addEventListener('click', () => {
-              const app = card.dataset.app;
-              blockState[app] = !blockState[app];
-              card.classList.toggle('on', blockState[app]);
-            });
-          });
-          document.getElementById('btn-test-overlay').addEventListener('click', () => {
-            closeSheet();
-            openReflexOverlay();
-          });
-        } else if (type === 'loja') {
-          openSheet(`
-            <div class="sheet-header">
-              <div class="sheet-title">🏪 Loja da Vila</div>
-              <button class="close-btn">×</button>
-            </div>
-            <div class="grid-2">
-              <div class="shop-card">
-                <div class="shop-thumb">🏮</div>
-                <div class="shop-name">Lanterna de Outono</div>
-                <div class="price-pill">☕ 120</div>
-              </div>
-              <div class="shop-card">
-                <div class="shop-thumb"><img src="../assets/stations/espresso_pavilion.png" alt="Toldo" /></div>
-                <div class="shop-name">Toldo Verde-Sálvia</div>
-                <div class="price-pill">☕ 180</div>
-              </div>
-              <div class="shop-card">
-                <div class="shop-thumb"><img src="../assets/stations/coffee_garden.png" alt="Planta" /></div>
-                <div class="shop-name">Planta Monstera</div>
-                <div class="price-pill">☕ 90</div>
-              </div>
-              <div class="shop-card">
-                <div class="shop-thumb"><img src="../assets/stations/bakery_stall.png" alt="Banca" /></div>
-                <div class="shop-name">Banca de Doces</div>
-                <div class="price-pill">☕ 220</div>
-              </div>
-            </div>
-            <p class="sheet-desc" style="margin-bottom:0;text-align:center;">Catálogo ilustrativo — compras serão habilitadas junto ao sistema de melhorias.</p>
-          `);
-        } else if (type === 'historico') {
-          openSheet(`
-            <div class="sheet-header">
-              <div class="sheet-title">📊 Histórico Local</div>
-              <button class="close-btn">×</button>
-            </div>
-            <div class="chart-frame">
-              <div class="bar-chart">
-                <div class="bar-col"><div class="bar-fill" style="height:52%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:68%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:92%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:44%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:78%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:56%"></div></div>
-                <div class="bar-col"><div class="bar-fill" style="height:34%"></div></div>
-              </div>
-              <div class="bar-days">
-                <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
-              </div>
-            </div>
-            <div class="grid-2" style="margin-bottom:0;">
-              <div class="stat-card">
-                <div class="stat-value">12h 30m</div>
-                <div class="stat-label">☕ Focados</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-value">27</div>
-                <div class="stat-label">🛡️ Distrações Evitadas</div>
-              </div>
-            </div>
-          `);
-        }
-      });
+      btn.addEventListener('click', () => openModal(btn.dataset.modal));
     });
   </script>
 </body>
