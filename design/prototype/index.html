@@ -244,6 +244,11 @@
       background: rgba(255, 253, 248, 0.85);
       filter: blur(1.5px);
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .app-shell.focus-running .steam-puff {
       animation: floatSteam 3.2s ease-in-out infinite;
     }
 
@@ -260,6 +265,11 @@
       border-radius: 999px;
       padding: 1px 7px;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .app-shell.focus-running .sound-word {
       animation: floatWord 3.4s ease-in-out infinite;
     }
 
@@ -282,6 +292,171 @@
       opacity: 1;
       animation: auraPulse 2.4s ease-in-out infinite;
     }
+
+    /* Plaquinha Aberto / Fechado da Cafeteria */
+    .shop-status-sign {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-cream);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.22);
+      pointer-events: none;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .shop-status-sign .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #B8A394;
+      border: 1.5px solid var(--ink-outline);
+    }
+
+    .shop-status-sign.open {
+      background: #E4F2DA;
+      color: #345A2D;
+    }
+
+    .shop-status-sign.open .dot {
+      background: #7FB069;
+    }
+
+    /* Camada de NPCs e Partículas (100% autônoma, pointer-events: none) */
+    .npc-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    @keyframes npcHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes bubblePop {
+      0% { transform: translate(-50%, 4px) scale(0.7); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+
+    @keyframes rewardRise {
+      0% { transform: translate(-50%, 0) scale(0.85); opacity: 0; }
+      15% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+      80% { opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(0.96); opacity: 0; }
+    }
+
+    .npc-entity {
+      position: absolute;
+      width: 36px;
+      height: 44px;
+      margin-left: -18px;
+      margin-top: -38px;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      will-change: left, top;
+    }
+
+    .npc-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 24px;
+      height: 9px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(74, 53, 40, 0.24);
+    }
+
+    .npc-body {
+      position: relative;
+      width: 36px;
+      height: 42px;
+      transform-origin: bottom center;
+    }
+
+    .npc-entity.walking .npc-body {
+      animation: npcHop 0.34s ease-in-out infinite;
+    }
+
+    .npc-entity.flip .npc-svg {
+      transform: scaleX(-1);
+    }
+
+    .npc-bubble {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      background: #FFFBF4;
+      border: 2px solid var(--ink-outline);
+      border-radius: 12px;
+      padding: 2px 7px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(74, 53, 40, 0.2);
+      animation: bubblePop 0.22s var(--ease-cozy);
+      display: none;
+    }
+
+    .npc-bubble.show { display: inline-flex; align-items: center; gap: 3px; }
+
+    .npc-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--ink-outline);
+    }
+
+    .npc-tray {
+      position: absolute;
+      right: -8px;
+      top: 18px;
+      font-size: 13px;
+      background: #FAF3E8;
+      border: 1.6px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 0 4px;
+      line-height: 1.25;
+      display: none;
+    }
+
+    .npc-tray.show { display: block; }
+
+    .reward-float {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(250, 243, 232, 0.96);
+      border: 2px solid var(--ink-outline);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 3px 0 rgba(74, 53, 40, 0.18);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: rewardRise 1.5s ease-out forwards;
+    }
+
+    .reward-coin { color: #B87616; }
+    .reward-xp { color: #4A8239; }
 
     /* Layer 4: HUD Flutuante (100% dentro do .app-shell — zero cortes!) */
     .hud-top {
@@ -1091,6 +1266,16 @@
         <div class="station-node" data-station="patio" data-min-stage="2" style="left:32%;top:72%;width:245px;z-index:30;">
           <img class="station-img" src="./assets/reading_patio.png" alt="Pátio de Leitura" draggable="false" />
         </div>
+
+        <!-- Placa Aberto / Fechado da Cafeteria -->
+        <div class="shop-status-sign" id="shop-sign" style="left:58%;top:55%;z-index:34;">
+          <span class="dot"></span>
+          <span id="shop-sign-text">Fechado</span>
+        </div>
+
+        <!-- Camada de NPCs (Clientes e Funcionário) e Efeitos Flutuantes (+Moeda / +XP) -->
+        <div class="npc-layer" id="npc-layer"></div>
+        <div class="npc-layer" id="fx-layer" style="z-index:60;"></div>
       </div>
     </main>
 
@@ -1299,6 +1484,7 @@
       document.getElementById('lot-torrefacao').classList.toggle('hidden-stage', stageNum >= 2);
       document.getElementById('lot-patio').classList.toggle('hidden-stage', stageNum >= 2);
       document.getElementById('lot-confeitaria').classList.toggle('hidden-stage', stageNum >= 3);
+      if (window.ShopSim) window.ShopSim.onStageChange(stageNum);
     }
 
     document.querySelectorAll('.stage-btn').forEach((btn) => {
@@ -1462,6 +1648,7 @@
       clearInterval(pauseInterval);
       pauseInterval = null;
       shell.classList.remove('pause-running');
+      if (!timerInterval && window.ShopSim) window.ShopSim.setState('CLOSED');
     }
 
     function startPause(mins) {
@@ -1469,6 +1656,7 @@
       pauseSec = mins * 60;
       pauseTimerEl.textContent = formatTime(pauseSec);
       shell.classList.add('pause-running');
+      if (window.ShopSim) window.ShopSim.setState('PAUSED_BREAK');
       pauseInterval = setInterval(() => {
         pauseSec--;
         pauseTimerEl.textContent = formatTime(Math.max(0, pauseSec));
@@ -1488,6 +1676,7 @@
         updateFocusBtn();
       }, 1000);
       updateFocusBtn();
+      if (window.ShopSim) window.ShopSim.setState('OPEN_FOCUSING');
       playCozyChime(659.25);
       closeSheet();
     }
@@ -1496,6 +1685,7 @@
       clearInterval(timerInterval);
       timerInterval = null;
       updateFocusBtn();
+      if (window.ShopSim) window.ShopSim.setState(completed ? 'PAUSED_BREAK' : 'INTERRUPTED');
       if (completed) {
         const cfg = CYCLES[selectedMinutes];
         coins += cfg.coins;
@@ -1773,6 +1963,489 @@
     document.querySelectorAll('.dock-item').forEach((btn) => {
       btn.addEventListener('click', () => openModal(btn.dataset.modal));
     });
+
+    // ========= 8. SIMULAÇÃO VIVA AUTÔNOMA NO MODO FOCO (SPEC_SIMULACAO_VIVA_FOCO.md) =========
+    window.ShopSim = (() => {
+      const npcLayer = document.getElementById('npc-layer');
+      const fxLayer = document.getElementById('fx-layer');
+      const shopSign = document.getElementById('shop-sign');
+      const shopSignText = document.getElementById('shop-sign-text');
+
+      // Grafo fixo de waypoints no espaço 1000x1000 sobre terrain_base.jpg
+      const NODES = {
+        ENTRANCE:      { x: 430, y: 905 },
+        PATH_SOUTH:    { x: 425, y: 760 },
+        PATH_JUNCTION: { x: 440, y: 645 },
+        COUNTER_1:     { x: 490, y: 560 },
+        COUNTER_2:     { x: 435, y: 585 },
+        PATIO_SEAT_1:  { x: 325, y: 705 },
+        PATIO_SEAT_2:  { x: 382, y: 738 },
+        BAKERY_PICKUP: { x: 690, y: 428 },
+        BARISTA_PREP:  { x: 545, y: 515 },
+        SERVER_HOME:   { x: 618, y: 530 }
+      };
+
+      const EDGES = {
+        ENTRANCE:      ['PATH_SOUTH'],
+        PATH_SOUTH:    ['ENTRANCE', 'PATH_JUNCTION', 'PATIO_SEAT_2'],
+        PATH_JUNCTION: ['PATH_SOUTH', 'COUNTER_2', 'COUNTER_1', 'SERVER_HOME', 'PATIO_SEAT_2'],
+        COUNTER_1:     ['PATH_JUNCTION', 'COUNTER_2', 'BARISTA_PREP', 'SERVER_HOME'],
+        COUNTER_2:     ['PATH_JUNCTION', 'COUNTER_1'],
+        PATIO_SEAT_1:  ['PATIO_SEAT_2'],
+        PATIO_SEAT_2:  ['PATH_SOUTH', 'PATH_JUNCTION', 'PATIO_SEAT_1'],
+        BARISTA_PREP:  ['COUNTER_1', 'SERVER_HOME', 'BAKERY_PICKUP'],
+        SERVER_HOME:   ['PATH_JUNCTION', 'COUNTER_1', 'BARISTA_PREP', 'BAKERY_PICKUP'],
+        BAKERY_PICKUP: ['SERVER_HOME', 'BARISTA_PREP']
+      };
+
+      const CUSTOMER_PALETTES = [
+        { coat: '#8FB387', hair: '#5E4230' }, // verde sálvia
+        { coat: '#CF7654', hair: '#4A3528' }, // terracota
+        { coat: '#D6A87C', hair: '#6E4C36' }, // caramelo
+        { coat: '#9BA5B4', hair: '#523A2B' }  // lavanda-acinzentado
+      ];
+
+      function findPath(startId, endId) {
+        if (startId === endId) return [NODES[endId]];
+        const queue = [[startId]];
+        const visited = new Set([startId]);
+        while (queue.length > 0) {
+          const path = queue.shift();
+          const last = path[path.length - 1];
+          for (const next of (EDGES[last] || [])) {
+            if (next === endId) {
+              return [...path.slice(1), next].map((id) => NODES[id]);
+            }
+            if (!visited.has(next)) {
+              visited.add(next);
+              queue.push([...path, next]);
+            }
+          }
+        }
+        return [NODES[endId]];
+      }
+
+      function nearestNode(x, y) {
+        let best = 'PATH_JUNCTION';
+        let bestDist = Infinity;
+        for (const [id, pt] of Object.entries(NODES)) {
+          const d = Math.hypot(pt.x - x, pt.y - y);
+          if (d < bestDist) { bestDist = d; best = id; }
+        }
+        return best;
+      }
+
+      function createNpcSvg(coat, hair, isStaff) {
+        return `
+          <svg class="npc-svg" width="36" height="42" viewBox="0 0 36 42" xmlns="http://www.w3.org/2000/svg">
+            <rect x="9" y="22" width="18" height="14" rx="7" fill="${coat}" stroke="#4A3528" stroke-width="2"/>
+            ${isStaff ? '<rect x="13" y="24" width="10" height="12" rx="3" fill="#8B5E3C" stroke="#4A3528" stroke-width="1.6"/>' : ''}
+            <circle cx="18" cy="14" r="9.5" fill="#F9DFC5" stroke="#4A3528" stroke-width="2"/>
+            ${isStaff
+              ? '<path d="M8 12 Q18 2 28 11 Z" fill="#7C563B" stroke="#4A3528" stroke-width="1.9"/>'
+              : `<path d="M9 12 Q18 2 27 12 Q23 8 18 9 Q13 8 9 12 Z" fill="${hair}" stroke="#4A3528" stroke-width="1.8"/>`
+            }
+            <circle cx="14.5" cy="15" r="1.3" fill="#4A3528"/>
+            <circle cx="21.5" cy="15" r="1.3" fill="#4A3528"/>
+            <circle cx="12" cy="17" r="1.4" fill="#E89A82" opacity="0.65"/>
+            <circle cx="24" cy="17" r="1.4" fill="#E89A82" opacity="0.65"/>
+            <path d="M16.5 18 Q18 19.5 19.5 18" fill="none" stroke="#4A3528" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      function createEntityDom(coat, hair, isStaff) {
+        const el = document.createElement('div');
+        el.className = 'npc-entity';
+        el.style.opacity = '0';
+        el.innerHTML = `
+          <div class="npc-bubble"></div>
+          <div class="npc-shadow"></div>
+          <div class="npc-body">
+            ${createNpcSvg(coat, hair, isStaff)}
+            <div class="npc-tray"></div>
+          </div>
+        `;
+        npcLayer.appendChild(el);
+        requestAnimationFrame(() => { el.style.opacity = '1'; });
+        return {
+          el,
+          bubble: el.querySelector('.npc-bubble'),
+          tray: el.querySelector('.npc-tray')
+        };
+      }
+
+      function setBubble(dom, text) {
+        if (!text) {
+          dom.bubble.classList.remove('show');
+          dom.bubble.textContent = '';
+        } else {
+          dom.bubble.textContent = text;
+          dom.bubble.classList.add('show');
+        }
+      }
+
+      function setTray(dom, text) {
+        if (!text) {
+          dom.tray.classList.remove('show');
+          dom.tray.textContent = '';
+        } else {
+          dom.tray.textContent = text;
+          dom.tray.classList.add('show');
+        }
+      }
+
+      function spawnRewardFx(x, y) {
+        const fx = document.createElement('div');
+        fx.className = 'reward-float';
+        fx.style.left = `${x}px`;
+        fx.style.top = `${y - 36}px`;
+        fx.innerHTML = `<span class="reward-coin">+5 ☕</span><span class="reward-xp">+10 XP</span>`;
+        fxLayer.appendChild(fx);
+        setTimeout(() => fx.remove(), 1550);
+      }
+
+      // Estado interno da simulação
+      let shopState = 'CLOSED';
+      let stage = currentStage || 2;
+      let customers = [];
+      let orderQueue = [];
+      const occupiedSeats = new Set();
+      let staff = null;
+      let spawnTimer = 1.0;
+      let rafId = null;
+      let lastTs = 0;
+      let nextId = 1;
+
+      function getAvailableSeatsForStage(st) {
+        if (st >= 2) return ['PATIO_SEAT_1', 'PATIO_SEAT_2', 'COUNTER_1', 'COUNTER_2'];
+        return ['COUNTER_1', 'COUNTER_2'];
+      }
+
+      function getStageConfig(st) {
+        if (st === 1) return { maxCustomers: 2, minSpawn: 5.5, maxSpawn: 8.5, menu: ['☕'] };
+        if (st === 2) return { maxCustomers: 3, minSpawn: 4.0, maxSpawn: 6.5, menu: ['☕', '🫘'] };
+        return { maxCustomers: 4, minSpawn: 3.2, maxSpawn: 5.5, menu: ['☕', '🫘', '🥐'] };
+      }
+
+      function pickFreeSeat() {
+        const seats = getAvailableSeatsForStage(stage).filter((s) => !occupiedSeats.has(s));
+        if (!seats.length) return null;
+        return seats[Math.floor(Math.random() * seats.length)];
+      }
+
+      function ensureStaff() {
+        if (staff) return;
+        const home = NODES.SERVER_HOME;
+        const dom = createEntityDom('#FAF3E8', '#5E4230', true);
+        staff = {
+          x: home.x, y: home.y,
+          speed: 78,
+          state: 'IDLE',
+          path: [],
+          timer: 0,
+          targetCustomer: null,
+          dom
+        };
+        positionEntity(staff);
+      }
+
+      function removeStaff() {
+        if (!staff) return;
+        staff.dom.el.remove();
+        staff = null;
+      }
+
+      function positionEntity(agent) {
+        agent.dom.el.style.left = `${agent.x}px`;
+        agent.dom.el.style.top = `${agent.y}px`;
+        agent.dom.el.style.zIndex = String(Math.max(15, Math.round(agent.y / 24)));
+      }
+
+      function moveAlongPath(agent, dt) {
+        if (!agent.path || agent.path.length === 0) {
+          agent.dom.el.classList.remove('walking');
+          return true;
+        }
+        const target = agent.path[0];
+        const dx = target.x - agent.x;
+        const dy = target.y - agent.y;
+        const dist = Math.hypot(dx, dy);
+        agent.dom.el.classList.add('walking');
+        if (Math.abs(dx) > 1) agent.dom.el.classList.toggle('flip', dx < 0);
+
+        const step = agent.speed * dt;
+        if (dist <= step) {
+          agent.x = target.x;
+          agent.y = target.y;
+          agent.path.shift();
+          positionEntity(agent);
+          if (agent.path.length === 0) {
+            agent.dom.el.classList.remove('walking');
+            return true;
+          }
+          return false;
+        }
+        agent.x += (dx / dist) * step;
+        agent.y += (dy / dist) * step;
+        positionEntity(agent);
+        return false;
+      }
+
+      function spawnCustomer() {
+        const seatId = pickFreeSeat();
+        if (!seatId) return;
+        occupiedSeats.add(seatId);
+        const pal = CUSTOMER_PALETTES[nextId % CUSTOMER_PALETTES.length];
+        const start = NODES.ENTRANCE;
+        const dom = createEntityDom(pal.coat, pal.hair, false);
+        const cfg = getStageConfig(stage);
+        const item = cfg.menu[Math.floor(Math.random() * cfg.menu.length)];
+
+        const c = {
+          id: nextId++,
+          x: start.x, y: start.y,
+          speed: 58 + Math.random() * 12,
+          seatId,
+          orderItem: item,
+          state: 'WALKING_TO_TABLE',
+          path: findPath('ENTRANCE', seatId),
+          timer: 0,
+          dom
+        };
+        positionEntity(c);
+        customers.push(c);
+      }
+
+      function sendCustomerOut(c, interrupted = false) {
+        if (c.state === 'LEAVING') return;
+        if (c.seatId) {
+          occupiedSeats.delete(c.seatId);
+          c.seatId = null;
+        }
+        orderQueue = orderQueue.filter((item) => item.id !== c.id);
+        setBubble(c.dom, interrupted ? '...' : '');
+        c.state = 'LEAVING';
+        c.path = findPath(nearestNode(c.x, c.y), 'ENTRANCE');
+      }
+
+      function updateCustomers(dt) {
+        for (let i = customers.length - 1; i >= 0; i--) {
+          const c = customers[i];
+          if (c.state === 'WALKING_TO_TABLE') {
+            if (moveAlongPath(c, dt)) {
+              c.state = 'READING_MENU';
+              c.timer = 2.2 + Math.random() * 1.1;
+              setBubble(c.dom, '📖');
+            }
+          } else if (c.state === 'READING_MENU') {
+            c.timer -= dt;
+            if (c.timer <= 0) {
+              c.state = 'ORDERING';
+              setBubble(c.dom, c.orderItem);
+              orderQueue.push(c);
+            }
+          } else if (c.state === 'CONSUMING') {
+            c.timer -= dt;
+            if (c.timer <= 0) {
+              spawnRewardFx(c.x, c.y);
+              playCozyChime(698.46);
+              sendCustomerOut(c, false);
+            }
+          } else if (c.state === 'LEAVING') {
+            if (moveAlongPath(c, dt)) {
+              c.dom.el.style.opacity = '0';
+              const elToRemove = c.dom.el;
+              setTimeout(() => elToRemove.remove(), 320);
+              customers.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      function updateStaff(dt) {
+        if (!staff) return;
+        if (staff.state === 'IDLE') {
+          if (orderQueue.length > 0 && shopState !== 'INTERRUPTED') {
+            const nextCustomer = orderQueue.shift();
+            if (nextCustomer && nextCustomer.state === 'ORDERING' && nextCustomer.seatId) {
+              staff.targetCustomer = nextCustomer;
+              staff.state = 'WALKING_TO_ATTEND';
+              staff.path = findPath(nearestNode(staff.x, staff.y), nextCustomer.seatId);
+            }
+          }
+        } else if (staff.state === 'WALKING_TO_ATTEND') {
+          const c = staff.targetCustomer;
+          if (!c || c.state !== 'ORDERING') {
+            staff.targetCustomer = null;
+            staff.state = 'RETURNING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+            return;
+          }
+          if (moveAlongPath(staff, dt)) {
+            staff.state = 'ATTENDING';
+            staff.timer = 1.0;
+            setBubble(staff.dom, '📝');
+          }
+        } else if (staff.state === 'ATTENDING') {
+          staff.timer -= dt;
+          if (staff.timer <= 0) {
+            setBubble(staff.dom, '');
+            const c = staff.targetCustomer;
+            if (!c || c.state !== 'ORDERING') {
+              staff.targetCustomer = null;
+              staff.state = 'RETURNING';
+              staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+              return;
+            }
+            c.state = 'WAITING_DELIVERY';
+            const prepNode = (c.orderItem === '🥐' && stage >= 3) ? 'BAKERY_PICKUP' : 'BARISTA_PREP';
+            staff.state = 'FETCHING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), prepNode);
+          }
+        } else if (staff.state === 'FETCHING') {
+          if (moveAlongPath(staff, dt)) {
+            staff.state = 'PREPARING';
+            staff.timer = 1.6;
+            setBubble(staff.dom, '✨');
+          }
+        } else if (staff.state === 'PREPARING') {
+          staff.timer -= dt;
+          if (staff.timer <= 0) {
+            setBubble(staff.dom, '');
+            const c = staff.targetCustomer;
+            if (!c || c.state !== 'WAITING_DELIVERY' || !c.seatId) {
+              staff.targetCustomer = null;
+              staff.state = 'RETURNING';
+              staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+              return;
+            }
+            setTray(staff.dom, c.orderItem);
+            staff.state = 'DELIVERING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), c.seatId);
+          }
+        } else if (staff.state === 'DELIVERING') {
+          const c = staff.targetCustomer;
+          if (!c || c.state !== 'WAITING_DELIVERY') {
+            setTray(staff.dom, '');
+            staff.targetCustomer = null;
+            staff.state = 'RETURNING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+            return;
+          }
+          if (moveAlongPath(staff, dt)) {
+            setTray(staff.dom, '');
+            c.state = 'CONSUMING';
+            c.timer = 5.0 + Math.random() * 2.0;
+            setBubble(c.dom, `${c.orderItem}✨`);
+            staff.targetCustomer = null;
+            staff.state = 'RETURNING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+          }
+        } else if (staff.state === 'RETURNING') {
+          if (moveAlongPath(staff, dt)) {
+            staff.state = 'IDLE';
+          }
+        }
+      }
+
+      function updateSign() {
+        const isOpen = shopState === 'OPEN_FOCUSING';
+        shopSign.classList.toggle('open', isOpen);
+        shopSignText.textContent = isOpen ? 'Aberto' : (shopState === 'PAUSED_BREAK' ? 'Pausa' : 'Fechado');
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.1);
+        lastTs = ts;
+
+        if (shopState === 'OPEN_FOCUSING') {
+          const cfg = getStageConfig(stage);
+          if (customers.length < cfg.maxCustomers) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              spawnCustomer();
+              spawnTimer = cfg.minSpawn + Math.random() * (cfg.maxSpawn - cfg.minSpawn);
+            }
+          }
+        }
+
+        updateCustomers(dt);
+        updateStaff(dt);
+
+        if ((shopState === 'CLOSED' || shopState === 'INTERRUPTED') && customers.length === 0) {
+          shopState = 'CLOSED';
+          updateSign();
+          removeStaff();
+          stopLoop();
+          return;
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function startLoop() {
+        if (rafId) return;
+        lastTs = 0;
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function stopLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (shopState !== 'CLOSED' || customers.length > 0) {
+          startLoop();
+        }
+      });
+
+      function setState(nextState) {
+        shopState = nextState;
+        updateSign();
+        if (nextState === 'OPEN_FOCUSING') {
+          ensureStaff();
+          spawnTimer = 0.9; // primeiro cliente chega logo para feedback imediato
+          startLoop();
+        } else if (nextState === 'INTERRUPTED') {
+          customers.forEach((c) => sendCustomerOut(c, true));
+          if (staff) {
+            setBubble(staff.dom, '');
+            setTray(staff.dom, '');
+            staff.targetCustomer = null;
+            staff.state = 'RETURNING';
+            staff.path = findPath(nearestNode(staff.x, staff.y), 'SERVER_HOME');
+          }
+          if (customers.length > 0) startLoop();
+          else { removeStaff(); stopLoop(); shopState = 'CLOSED'; updateSign(); }
+        } else if (nextState === 'PAUSED_BREAK') {
+          // Clientes presentes terminam pacificamente; nenhum novo entra
+          if (customers.length > 0) startLoop();
+        } else if (nextState === 'CLOSED') {
+          customers.forEach((c) => sendCustomerOut(c, false));
+          if (customers.length === 0) { removeStaff(); stopLoop(); }
+        }
+      }
+
+      function onStageChange(newStage) {
+        stage = newStage;
+        const validSeats = new Set(getAvailableSeatsForStage(stage));
+        customers.forEach((c) => {
+          if (c.seatId && !validSeats.has(c.seatId)) {
+            sendCustomerOut(c, false);
+          }
+        });
+      }
+
+      updateSign();
+      return { setState, onStageChange };
+    })();
   </script>
 </body>
 </html>

@@ -50,26 +50,24 @@ Para evitar que NPCs atravessem árvores, telhados ou flutuem fora dos caminhos,
 
 ## 4. Máquinas de Estado dos NPCs
 
-### 4.1. NPC Cliente (`CustomerAgent`)
+### 4.1. NPC Cliente (`CustomerAgent` — Fluxo Natural de Mesa)
 1. **`SPAWNING`**: Surge em `ENTRANCE` com fade-in (`300ms`).
-2. **`WALKING_TO_COUNTER`**: Segue rota até slot livre (`COUNTER_1` ou `COUNTER_2`).
-3. **`ORDERING`**: Exibe balãozinho arredondado com o pedido sorteado conforme o estágio (`☕` Espresso no Est. 1+; `🫘` Coado no Est. 2+; `🥐` Croissant no Est. 3) e registra o pedido na `orderQueue`.
-4. **`GOING_TO_CONSUME`**:
-   - **No Estágio 1** (sem Pátio de Leitura): permanece no balcão (`COUNTER_1/2`) aguardando entrega.
-   - **No Estágio 2+**: se houver assento livre no Pátio (`PATIO_SEAT_1/2`), caminha até lá e aguarda a entrega na mesa; se estiverem ocupados, aguarda e consome no balcão.
-5. **`WAITING_DELIVERY`**: Aguarda o funcionário trazer o item (com animação leve de espera).
-6. **`CONSUMING`**: Recebe o item, balão troca para `☕✨` / consumo tranquilo por `4,5s` a `6,5s`.
-7. **`PAYING`**: Dispara **pop-up visual flutuante** subindo sobre o cliente:
-   - `+5 ☕` (moeda dourada) e `+10 XP` (verde sálvia), com fade-up suave (`1,4s`).
-8. **`LEAVING`**: Libera o slot/assento imediatamente, caminha até `ENTRANCE`, faz fade-out e é removido do DOM e do array de entidades (**zero memory leak**).
+2. **`WALKING_TO_TABLE`**: Caminha pelos waypoints até uma mesa/lugar livre (`PATIO_SEAT_1/2` no Estágio 2+, ou lugares junto ao balcão `COUNTER_1/2` no Estágio 1).
+3. **`READING_MENU`**: Ao sentar/chegar na mesa, segura/exibe o balão de **cardápio (`📖`)** por `2,2s – 3,2s` escolhendo o pedido.
+4. **`ORDERING`**: Balão muda para o item escolhido (`☕` Espresso no Est. 1+; `🫘` Coado no Est. 2+; `🥐` Croissant no Est. 3) e registra o chamado na `orderQueue`.
+5. **`WAITING_DELIVERY`**: Após o funcionário ir à mesa anotar o pedido, aguarda tranquilamente a entrega.
+6. **`CONSUMING`**: Recebe o pedido na mesa, exibe balão de consumo (`☕✨` / `🥐✨`) e consome por `5,0s – 7,0s`.
+7. **`PAYING`**: Dispara **pop-up visual flutuante** sobre a mesa (`+5 ☕` e `+10 XP`, fade-up `1,5s`).
+8. **`LEAVING`**: Libera a mesa imediatamente, caminha de volta até `ENTRANCE`, faz fade-out e é removido do DOM e da lista de agentes (**zero memory leak**).
 
-### 4.2. NPC Funcionário (`StaffAgent`)
+### 4.2. NPC Funcionário (`StaffAgent` — Atendimento na Mesa)
 * **1 Atendente/Garçom ativo** quando `ShopState === OPEN_FOCUSING`:
-  1. **`IDLE`**: Aguarda em `SERVER_HOME` com respiração suave. Observa `orderQueue`.
-  2. **`FETCHING`**: Pega o próximo pedido da fila → caminha até `BARISTA_PREP` (se bebida) ou `BAKERY_PICKUP` (se `🥐` no Estágio 3).
-  3. **`PREPARING`**: Prepara o pedido por `1,8s` (pequeno indicador de preparo/vapor).
-  4. **`DELIVERING`**: Carrega mini ícone do pedido (`☕`/`🥐`) e caminha até a posição atual do cliente solicitante.
-  5. **`SERVING`**: Entrega o pedido (muda o cliente para `CONSUMING`) e retorna para `SERVER_HOME` (ou já pega o próximo pedido da fila).
+  1. **`IDLE`**: Aguarda em `SERVER_HOME` observando `orderQueue`.
+  2. **`ATTENDING`**: Caminha até a mesa do cliente em `ORDERING` e anota o pedido (`📝` por `1,0s`).
+  3. **`FETCHING`**: Caminha até `BARISTA_PREP` (se bebida) ou `BAKERY_PICKUP` (se `🥐` no Estágio 3).
+  4. **`PREPARING`**: Prepara o pedido por `1,6s` (ícone de preparo).
+  5. **`DELIVERING`**: Carrega o pedido na bandeja (`☕`/`🫘`/`🥐`) e caminha de volta até a mesa do cliente.
+  6. **`SERVING`**: Entrega o pedido (cliente entra em `CONSUMING`) e retorna para `SERVER_HOME` (ou atende o próximo da fila).
 
 ---
 
