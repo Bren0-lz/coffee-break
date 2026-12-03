@@ -18,30 +18,29 @@
 
 ---
 
-## 2. Lista dos 5 Arquivos a Substituir
+## 2. Pavilhão e Pátio de Leitura
 
-### A. Estação (1 arquivo)
+O [sprite do Pavilhão](assets/stations/espresso_pavilion.png) tem `591 × 640 px` e deixa o deck livre para o funcionário animado.
 
-| Arquivo | Dimensão Recomendada | Referência Atual | O que ajustar |
-| :--- | :---: | :--- | :--- |
-| **`espresso_pavilion.png`** | `591 × 640 px` (ou máx. `640 px`) | [`assets/stations/espresso_pavilion.png`](assets/stations/espresso_pavilion.png) | Remover completamente o barista estático do deck de madeira, reconstruindo o piso de tábuas e a lateral do balcão. Manter toldo, máquina, coador, barril e caixote idênticos. |
-
-### B. Clientes Distintos (3 arquivos prontos no código + 1 opcional)
-
-> **Importante:** Nenhum cliente deve usar **boina** ou **avental** (exclusivos do funcionário [`npc_staff.png`](assets/npcs/npc_staff.png)). Todos devem parecer frequentadores casuais e acolhedores de uma cafeteria.
-
-| Arquivo | Dimensão Recomendada | Perfil Visual Sugerido | Paleta Principal |
-| :--- | :---: | :--- | :--- |
-| **`npc_customer_1.png`** | `~140 × 260 px` (proporção `1 : 1.9`) | **Mulher jovem:** cabelo chanel castanho-escuro, suéter aconchegante terracota, calça creme/bege, sapatilha marrom. | Terracota `#CF7654` + Creme `#FAF3E8` |
-| **`npc_customer_2.png`** | `~140 × 260 px` (proporção `1 : 1.9`) | **Homem jovem com óculos:** cabelo curto ondulado castanho, cardigã verde sálvia sobre camisa clara, calça cinza-quente. | Verde sálvia `#8FB387` + Creme `#FAF3E8` |
-| **`npc_customer_3.png`** | `~140 × 260 px` (proporção `1 : 1.9`) | **Mulher com rabo de cavalo:** cabelo preso em rabo de cavalo ou coque, casaco caramelo com cachecol creme, bolsa tiracolo pequena. | Caramelo `#D6A87C` + Creme `#FAF3E8` |
-| **`npc_customer_4.png`** *(opcional)* | `~140 × 260 px` (proporção `1 : 1.9`) | **Homem de cabelo cacheado:** suéter azul-jeans pastel suave, mochila ou caderno debaixo do braço. | Azul-lavanda `#8EA0B2` + Marrom `#7C563B` |
+O [Pátio](assets/stations/reading_patio.png) tem mesas e iluminação. O [Banco](prototype/assets/reading_bench.png) é um sprite separado e contém uma posição de assento, uma direção e um ponto de atendimento. Cada Banco aceita um cliente por vez.
 
 ---
 
-## 3. Como testar após substituir os PNGs
+## 3. Como testar
 
-1. Salve os PNGs com os nomes exatos acima em `design/prototype/assets/`.
-2. Abra `design/prototype/index.html` no navegador e clique em **Foco • 25:00 → Iniciar Foco**.
-3. Os novos clientes já aparecem caminhando pelos caminhos, sentando nas mesas vazias do Pátio de Leitura, abrindo o cardápio (`📖`), pedindo, recebendo entrega e gerando `+5 ☕` / `+10 XP`.
-4. Quando `espresso_pavilion.png` estiver sem o barista estático, basta remover o ocultamento temporário em `IDLE` do funcionário no `ShopSim` (`design/prototype/index.html`) para ele ficar visível no deck o tempo todo.
+1. Abra `design/prototype/index.html` e escolha **Foco → Iniciar Foco**.
+2. Toque no guarda-sol para ver a lotação do Pátio ou num Banco para inspecionar sua ocupação.
+3. Acompanhe o funcionário na Horta, na Torrefação, no Pavilhão e na Confeitaria conforme o pedido e o estágio.
+
+## 4. Clientes com Animação
+
+- [Cliente 4](prototype/assets/npc_customer_4_sheet.png) usa suéter azul, cabelo cacheado e bolsa tiracolo.
+- [Cliente 5](prototype/assets/npc_customer_5_sheet.png) usa cardigã malva, óculos redondos e trança.
+
+Boina e avental identificam o funcionário.
+
+Cada folha PNG transparente tem `912 × 256 px` e contém seis quadros de `152 × 256 px`. Da esquerda para a direita, os quatro primeiros formam a caminhada, o quinto mostra o início do movimento de sentar e o sexto mantém o cliente sentado. O quinto quadro também é usado quando o cliente se levanta. Cada quadro usa a base dos pés como referência, perto do ponto `(76, 246)`. A arte é voltada para a direita e o protótipo a espelha conforme o trajeto ou a posição do assento.
+
+## 5. Funcionário com Animação
+
+A [folha do funcionário](prototype/assets/npc_staff_sheet.png) é um PNG transparente de `1520 × 256 px` com dez quadros de `152 × 256 px`. Da esquerda para a direita, são quatro passos livres, a pose de anotar, a pose de servir café, dois passos com bandeja, a pose de colher frutos e a de torrar grãos. O funcionário usa o bloco de pedidos enquanto aguarda no Pavilhão. Na Confeitaria, usa a pose de bandeja enquanto separa o croissant. O protótipo espelha a posição do item na bandeja junto com o personagem.
