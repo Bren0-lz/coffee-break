@@ -44,14 +44,14 @@ A análise da captura de tela real e dos logs de requisição (`GET /prototype/`
 - Caminhos relativos subindo diretório (`../`) dentro de `<svg><image>` quebram facilmente em proxies de preview, `file://` e WebViews.
 - **Solução adotada:**
   1. Colocar o mapa em um **palco HTML/CSS + Canvas/Camadas `<img>` nativas** (ou empacotar os assets diretamente dentro da pasta `design/prototype/assets/` com caminho relativo local `./assets/...`, **e** gerar uma versão *bundle* autossuficiente se necessário).
-  2. Usar um **terreno ilustrado base (`terrain_base.png` / `.jpg`)** em aquarela (clareira gramada com textura de papel, caminhos de pedra/madeira já harmonizados e luz solar suave), em vez de elipses vetoriais chapadas.
+  2. Usar a **clareira aquarelada (`village-clearing.webp`)** como fundo e desenhar os caminhos em Canvas sobre os corredores da malha de navegação.
   3. Posicionar cada estação e árvore como **camadas `<img>` com `z-index` ordenado pelo eixo Y** (*isometric depth sorting*), com verificação explícita de `onload`/`onerror` (zero falha silenciosa).
 
 ### 3.2. Estrutura de Camadas do Mundo
 | Camada | Conteúdo | Comportamento |
 | :--- | :--- | :--- |
-| **Layer 0 — Terreno** | Mapa base aquarelado (`1200×1200`) com clareira, grama texturizada, caminhos e iluminação solar | Move e escala junto com a câmera |
-| **Layer 1 — Lotes & Sombras** | Sombras suaves de contato + terrenos vazios com plaquinha `+` | Permitem instalar Bancos ou abrir uma estação pelo seletor de estágio |
+| **Layer 0 — Terreno** | Clareira aquarelada, caminhos e áreas de convivência desenhados em Canvas | Move e escala junto com a câmera |
+| **Layer 1 — Lotes & Sombras** | Sombras suaves de contato + terrenos vazios com plaquinha `+` | Permitem montar áreas com assento e mesa ou abrir uma estação |
 | **Layer 2 — Estações & Árvores** | Sprites PNG transparentes (`espresso_pavilion`, `coffee_roastery`, `bakery_stall`, `coffee_garden`, `reading_patio`, `cozy_tree`) ordenados por profundidade Y | Hover/toque com *squash & stretch* suave; visibilidade condicionada ao **Estágio 1 / 2 / 3** |
 | **Layer 3 — Vida Diegética** | Partículas leves em CSS/Canvas: vapor subindo, folhas suaves ao vento e onomatopeias (`FSHHH`, `CRUNCH`) posicionadas exatamente sobre a chaminé/máquina de cada sprite | Animação contínua de baixa frequência (calma) |
 | **Layer 4 — HUD Flutuante** | Topo (Nível/XP + Moedas), Controles discretos e Base (Dock + Botão `Foco`) | Fixada **dentro do container da viewport**, nunca estourando as bordas |
@@ -78,11 +78,11 @@ A análise da captura de tela real e dos logs de requisição (`GET /prototype/`
 
 ## 5. Progressão Visual dos 3 Estágios (`RF05`)
 
-- **Estágio 1.** Pavilhão, Horta, Árvore de Descanso e dois Bancos no Pátio.
-- **Estágio 2.** Torrefação e um terceiro Banco no Pátio.
-- **Estágio 3.** Confeitaria e um quarto Banco no Pátio.
+- **Estágio 1.** Pavilhão, Horta, cadeira e poltrona no Pátio, Estante de Trocas e banco sob a Árvore de Descanso.
+- **Estágio 2.** Torrefação e uma mesa com banqueta na Praça do Pavilhão.
+- **Estágio 3.** Confeitaria com um sofá de dois lugares e mesa.
 
-Os lotes Norte e Sul permitem instalar um Banco adicional por lote durante a prévia.
+Os lotes abrem o Mirante do Bosque com poltrona e a Mesa do Jardim com banqueta durante a prévia.
 
 Um seletor discreto de preview (ex.: dentro do modal `Construir` ou no cabeçalho de teste) permite alternar entre os 3 estágios instantaneamente para inspeção da equipe e para o **Teste de Conceito (Etapa 5)**.
 
@@ -91,7 +91,7 @@ Um seletor discreto de preview (ex.: dentro do modal `Construir` ou no cabeçalh
 ## 6. Critérios de Aceite (Checklist de Verificação)
 
 Antes de considerar o protótipo corrigido e pronto para revisão:
-1. **Carregamento de Assets:** 100% dos sprites (`espresso_pavilion`, `coffee_roastery`, `bakery_stall`, `coffee_garden`, `reading_patio`, `cozy_tree` + `terrain_base`) carregam com `naturalWidth > 0` tanto via servidor HTTP quanto abrindo o arquivo localmente.
+1. **Carregamento de Assets:** 100% dos sprites (`espresso_pavilion`, `coffee_roastery`, `bakery_stall`, `coffee_garden`, `reading_patio`, `cozy_tree`, `village-clearing` e mobiliário da Vila) carregam com `naturalWidth > 0` tanto via servidor HTTP quanto abrindo o arquivo localmente.
 2. **Integridade de Layout (Zero Corte):** Em `390×844` (Android padrão) e `1280×800` (desktop), nenhum botão, texto, contador ou rótulo da HUD é cortado nas 4 bordas.
 3. **Qualidade Visual:** O terreno tem acabamento aquarelado contínuo coerente com os sprites e com a referência `02_mapa_vivo_vila_do_cafe.jpg`.
 4. **Fluxo das 5 Telas:** É possível navegar pelo mapa, alternar Estágios 1/2/3, configurar Bloqueio/Whitelist, iniciar Foco, testar Alerta de 5s, concluir um ciclo (com opção de testar conclusão rápida no protótipo) → entrar no Modo Pausa 5 min, e ver o Histórico com as 3 métricas.
