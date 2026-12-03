@@ -22,14 +22,14 @@
 
 O [sprite do Pavilhão](assets/stations/espresso_pavilion.png) tem `591 × 640 px` e deixa o deck livre para o funcionário animado.
 
-O [Pátio](assets/stations/reading_patio.png) tem mesas e iluminação. O [Banco](prototype/assets/reading_bench.png) é um sprite separado e contém uma posição de assento, uma direção e um ponto de atendimento. Cada Banco aceita um cliente por vez.
+O [Pátio](assets/stations/reading_patio.png) tem mesas e iluminação. Os móveis são sprites separados do cenário e podem ter um ou dois lugares. Cada lugar define o encaixe e a direção da pose de sentar. Os lugares de atendimento também têm pontos para o barista e para o pedido servido.
 
 ---
 
 ## 3. Como testar
 
 1. Abra `design/prototype/index.html` e escolha **Foco → Iniciar Foco**.
-2. Toque no guarda-sol para ver a lotação do Pátio ou num Banco para inspecionar sua ocupação.
+2. Toque no guarda-sol para ver a lotação do Pátio ou em um móvel para inspecionar a ocupação e a atividade em cada lugar.
 3. Acompanhe o funcionário na Horta, na Torrefação, no Pavilhão e na Confeitaria conforme o pedido e o estágio.
 
 ## 4. Clientes com Animação

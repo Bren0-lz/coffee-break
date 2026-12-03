@@ -62,6 +62,8 @@
       cursor: pointer;
     }
 
+    body.fullscreen-mode .desktop-mode-btn { top: 103px; }
+
     @media (max-width: 520px) {
       .desktop-mode-btn { display: none; }
     }
@@ -113,7 +115,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: url('./assets/terrain_base.jpg') center / cover;
+      background: url('./assets/village-clearing.webp') center / cover;
       filter: blur(16px) saturate(0.82);
       transform: scale(1.1);
       opacity: 0.78;
@@ -179,7 +181,7 @@
     .station-node[data-station="patio"] { pointer-events: none; }
     .station-node[data-station="patio"]:hover,
     .station-node[data-station="patio"]:active { transform: translate(-50%, -55%); }
-    .station-node[hidden], .expansion-lot[hidden], .world-bench[hidden] { display: none; }
+    #world-stage [hidden] { display: none; }
 
     .patio-access {
       position: absolute;
@@ -206,39 +208,92 @@
 
     .station-node.working .station-activity { display: block; }
 
-    .rest-tree-label {
+    .world-ground,
+    .world-props {
       position: absolute;
-      left: 50%;
-      bottom: 0;
-      transform: translate(-50%, 35%);
-      padding: 2px 9px;
-      border: 2px solid var(--ink-outline);
-      border-radius: 9px;
-      background: var(--surface-cream);
-      color: var(--ink-primary);
-      font: 700 22px var(--font-display);
-      white-space: nowrap;
+      inset: 0;
+      pointer-events: none;
     }
 
-    .world-bench {
+    .world-prop {
       position: absolute;
-      width: 48px;
-      min-height: 34px;
-      transform: translate(-50%, -100%);
+      display: block;
+      padding: 0;
       border: 0;
       background: transparent;
-      cursor: pointer;
+      transform: translate(-50%, -100%);
     }
 
-    .world-bench img {
+    button.world-prop { cursor: pointer; pointer-events: auto; }
+
+    .world-prop img {
       display: block;
       width: 100%;
       pointer-events: none;
-      filter: drop-shadow(0 3px 2px rgba(74, 53, 40, 0.24));
+      filter: drop-shadow(0 3px 2px rgba(74, 53, 40, 0.2));
     }
 
-    .world-bench[data-facing="left"] img { transform: scaleX(-1); }
-    .world-bench:hover img { filter: drop-shadow(0 1px 3px #724721); }
+    .world-prop[data-facing="left"] img { transform: scaleX(-1); }
+    button.world-prop:is(:hover, :focus-visible) img { filter: drop-shadow(0 2px 3px #866132); }
+
+    .world-lantern::after {
+      content: '';
+      position: absolute;
+      top: 22%;
+      left: 65%;
+      width: 56px;
+      height: 56px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffed9f88, #ffdc5c00 70%);
+      animation: lanternGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes lanternGlow {
+      from { opacity: 0.3; }
+      to { opacity: 0.8; }
+    }
+
+    .world-item {
+      position: absolute;
+      translate: -50% -100%;
+      font-size: 17px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 1px #4a35284d);
+    }
+
+    .npc-hand-item {
+      position: absolute;
+      top: 37px;
+      left: 70%;
+      font-size: 18px;
+      translate: -50% 0;
+    }
+
+    .npc-entity.flip .npc-hand-item { left: 30%; }
+    .seated .npc-hand-item { top: 42px; }
+
+    .world-mote {
+      position: absolute;
+      width: 7px;
+      height: 4px;
+      border-radius: 65% 40%;
+      background: #fff7ba;
+      box-shadow: 0 0 7px #ffe28a;
+      animation: driftMote 8s ease-in-out infinite;
+    }
+
+    @keyframes driftMote {
+      0%, 100% { opacity: 0; transform: translate(0, 0) rotate(0); }
+      35%, 65% { opacity: .8; }
+      95% { opacity: 0; transform: translate(52px, -38px) rotate(110deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .world-mote { display: none; }
+      .world-lantern::after { animation: none; }
+    }
 
     @keyframes breatheStation {
       0%, 100% { transform: scaleY(1); }
@@ -1303,24 +1358,26 @@
     <main id="world-viewport">
       <div id="world-stage">
         <!-- Layer 0: Terreno Aquarelado -->
-        <img class="terrain-img" src="./assets/terrain_base.jpg" alt="Clareira da Vila do Café" draggable="false" />
+        <img class="terrain-img" src="./assets/village-clearing.webp" alt="" draggable="false" />
+        <canvas class="world-ground" id="world-ground" width="1000" height="1000" aria-hidden="true"></canvas>
+        <div class="world-props" id="world-props"></div>
 
         <!-- Lotes de Expansão (visíveis conforme o estágio) -->
-        <button type="button" class="expansion-lot" data-station="lote_norte" style="left:50%;top:23%;z-index:12;">
+        <button type="button" class="expansion-lot" data-station="lote_norte" style="left:52%;top:27%;z-index:19;">
           <span class="lot-sign" aria-hidden="true">+</span>
         </button>
-        <button type="button" class="expansion-lot" data-station="lote_sul" style="left:62%;top:72%;z-index:28;">
+        <button type="button" class="expansion-lot" data-station="lote_sul" style="left:59%;top:72%;z-index:41;">
           <span class="lot-sign" aria-hidden="true">+</span>
         </button>
-        <button type="button" class="expansion-lot" id="lot-torrefacao" data-station="lote_torrefacao" style="left:27%;top:32%;z-index:14;">
+        <button type="button" class="expansion-lot" id="lot-torrefacao" data-station="lote_torrefacao" style="left:26%;top:36%;z-index:20;">
           <span class="lot-sign" aria-hidden="true">+</span>
         </button>
-        <button type="button" class="expansion-lot" id="lot-confeitaria" data-station="lote_confeitaria" style="left:74%;top:32%;z-index:14;">
+        <button type="button" class="expansion-lot" id="lot-confeitaria" data-station="lote_confeitaria" style="left:75%;top:37%;z-index:21;">
           <span class="lot-sign" aria-hidden="true">+</span>
         </button>
 
         <!-- Estação: Torrefação (Estágio 2+) -->
-        <button type="button" class="station-node" data-station="torrefacao" data-min-stage="2" style="left:27%;top:31%;width:210px;z-index:18;">
+        <button type="button" class="station-node" data-station="torrefacao" data-min-stage="2" style="left:26%;top:32%;width:196px;z-index:21;">
           <img class="station-img" src="./assets/coffee_roastery.png" alt="Torrefação Artesanal" draggable="false" />
           <span class="steam-puff s2" style="right:42px;top:4px;"></span>
           <span class="sound-word delay" style="right:-8px;top:16px;">CRUNCH</span>
@@ -1328,13 +1385,13 @@
         </button>
 
         <!-- Estação: Confeitaria (Estágio 3) -->
-        <button type="button" class="station-node" data-station="confeitaria" data-min-stage="3" style="left:75%;top:32%;width:195px;z-index:19;">
+        <button type="button" class="station-node" data-station="confeitaria" data-min-stage="3" style="left:75%;top:36%;width:183px;z-index:24;">
           <img class="station-img" src="./assets/bakery_stall.png" alt="Confeitaria do Jardim" draggable="false" />
           <span class="station-activity" aria-hidden="true"></span>
         </button>
 
         <!-- Estação Central: Pavilhão de Espresso (Estágio 1+) -->
-        <button type="button" class="station-node" data-station="espresso" data-min-stage="1" style="left:49%;top:45%;width:265px;z-index:24;">
+        <button type="button" class="station-node" data-station="espresso" data-min-stage="1" style="left:48%;top:42%;width:241px;z-index:28;">
           <span class="focus-aura"></span>
           <img class="station-img" src="./assets/espresso_pavilion.png" alt="Pavilhão de Espresso" draggable="false" />
           <span class="steam-puff" style="left:110px;top:92px;"></span>
@@ -1343,26 +1400,23 @@
         </button>
 
         <!-- Estação: Horta de Café (Estágio 1+) -->
-        <button type="button" class="station-node" data-station="horta" data-min-stage="1" style="left:21%;top:56%;width:205px;z-index:25;">
+        <button type="button" class="station-node" data-station="horta" data-min-stage="1" style="left:22%;top:49%;width:191px;z-index:30;">
           <img class="station-img" src="./assets/coffee_garden.png" alt="Horta de Café" draggable="false" />
           <span class="station-activity" aria-hidden="true"></span>
         </button>
 
         <!-- Estação: Pátio de Leitura -->
-        <div class="station-node" data-station="patio" data-min-stage="1" style="left:32%;top:72%;width:245px;z-index:30;">
+        <div class="station-node" data-station="patio" data-min-stage="1" style="left:27%;top:65%;width:260px;z-index:25;">
           <img class="station-img" src="./assets/reading_patio.png?v=2" alt="Pátio de Leitura" draggable="false" />
           <button type="button" class="patio-access" data-inspect="patio"></button>
         </div>
 
-        <button type="button" class="station-node" data-station="sombra" data-min-stage="1" style="left:50%;top:84%;width:110px;z-index:47;">
+        <button type="button" class="station-node" data-station="sombra" data-min-stage="1" style="left:71.8%;top:73.5%;width:151px;z-index:44;">
           <img class="station-img" src="./assets/cozy_tree.png?v=3" alt="" draggable="false" />
-          <span class="rest-tree-label">Descanso</span>
         </button>
 
-        <div id="world-benches"></div>
-
         <!-- Placa Aberto / Fechado da Cafeteria -->
-        <div class="shop-status-sign" id="shop-sign" style="left:58%;top:55%;z-index:34;">
+        <div class="shop-status-sign" id="shop-sign" style="left:56%;top:52%;z-index:31;">
           <span class="dot"></span>
           <span id="shop-sign-text">Fechado</span>
         </div>
@@ -1373,7 +1427,6 @@
 
         <!-- Preload estático de sprites de NPCs (garante resolução em Preview, file:// e HTTP) -->
         <div id="npc-preload" style="display:none;" aria-hidden="true">
-          <img id="sprite-bench" src="./assets/reading_bench.png" alt="" draggable="false" />
           <img id="sprite-npc-staff" src="./assets/npc_staff_sheet.png?v=2" alt="" draggable="false" data-sprite-sheet="10" />
           <img id="sprite-npc-c4" src="./assets/npc_customer_4_sheet.png?v=3" alt="" draggable="false" data-sprite-sheet="6" />
           <img id="sprite-npc-c5" src="./assets/npc_customer_5_sheet.png?v=3" alt="" draggable="false" data-sprite-sheet="6" />
@@ -1480,7 +1533,7 @@
 
     function computeMinScale() {
       const rect = viewport.getBoundingClientRect();
-      return Math.max(0.2, Math.min(rect.width / 800, (rect.height - 144) / 770, 1.1));
+      return Math.max(0.2, Math.min(rect.width / 875, (rect.height - 168) / 830, 1.1));
     }
 
     function applyTransform() {
@@ -1668,14 +1721,15 @@
 
     // ========= 5. FOLHAS INFERIORES & ESTAÇÕES =========
     const STATIONS = {
-      espresso: { icon: '☕', name: 'Pavilhão de Espresso', desc: 'O funcionário prepara os cafés aqui e os leva até os Bancos.' },
-      horta: { icon: '🌿', name: 'Horta de Café', desc: 'O funcionário colhe um lote de grãos quando o estoque precisa ser reposto.' },
-      torrefacao: { icon: '🫘', name: 'Torrefação Artesanal', desc: 'O funcionário torra os grãos colhidos na Horta para abastecer o Pavilhão.' },
-      patio: { icon: '📖', name: 'Pátio de Leitura', desc: 'Os clientes leem o cardápio, fazem o pedido e são servidos nos Bancos do Pátio.' },
-      sombra: { icon: '🌳', name: 'Árvore de Descanso', desc: 'Depois de consumir o pedido, os clientes param à sombra antes de sair da Vila.' },
-      confeitaria: { icon: '🥐', name: 'Confeitaria do Jardim', desc: 'O funcionário recolhe os croissants pedidos pelos clientes.' },
-      lote_norte: { icon: '🪧', name: 'Lote Norte', desc: 'Instale um Banco para receber mais um cliente.', bench: 'norte' },
-      lote_sul: { icon: '🪧', name: 'Lote Sul', desc: 'Instale um Banco para receber mais um cliente.', bench: 'sul' },
+      espresso: { icon: '☕', name: 'Pavilhão de Espresso', desc: 'O barista prepara os cafés e leva os pedidos às mesas da Vila.' },
+      horta: { icon: '🌿', name: 'Horta de Café', desc: 'O barista colhe grãos quando o estoque precisa ser reposto.' },
+      torrefacao: { icon: '🫘', name: 'Torrefação Artesanal', desc: 'Os grãos da horta são torrados aqui antes de abastecer o Pavilhão.' },
+      patio: { icon: '📖', name: 'Pátio de Leitura', desc: 'Na varanda, os clientes se acomodam e fazem seus pedidos à mesa.' },
+      sombra: { icon: '🌳', name: 'Árvore de Descanso', desc: 'O banco sob a copa recebe quem vem descansar ou terminar a leitura.' },
+      livros: { icon: '📚', name: 'Estante de Trocas', desc: 'Os visitantes folheiam livros aqui e levam uma leitura para o banco à sombra.' },
+      confeitaria: { icon: '🥐', name: 'Confeitaria do Jardim', desc: 'A vitrine abastece os pedidos de croissant. O sofá ao lado tem dois lugares para atendimento.' },
+      lote_norte: { icon: '🪧', name: 'Mirante do Bosque', desc: 'Monte um canto com poltrona e mesa para servir mais um cliente.', furniture: 'mirante', action: 'Montar o mirante' },
+      lote_sul: { icon: '🪧', name: 'Mesa do Jardim', desc: 'Acrescente uma mesa e uma banqueta junto ao caminho das flores.', furniture: 'jardim', action: 'Montar a mesa' },
       lote_torrefacao: { icon: '🪧', name: 'Lote da Torrefação', desc: 'A Torrefação passa a abastecer o Pavilhão a partir do Estágio 2.', stage: 2 },
       lote_confeitaria: { icon: '🪧', name: 'Lote da Confeitaria', desc: 'Os clientes podem pedir croissants a partir do Estágio 3.', stage: 3 }
     };
@@ -1693,30 +1747,29 @@
     function closeSheet() { backdrop.classList.remove('open'); }
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSheet(); });
 
-    document.querySelectorAll('button.station-node, .patio-access, .expansion-lot').forEach((el) => {
-      const key = el.dataset.inspect || el.dataset.station;
-      const st = STATIONS[key];
-      el.setAttribute('aria-label', st.name);
+    function bindStation(el, key) {
+      const station = STATIONS[key];
+      el.setAttribute('aria-label', station.name);
       el.addEventListener('click', (event) => {
         if (event.detail && dragMoved) return;
+        const action = station.action || (station.stage && `Abrir Estágio ${station.stage}`);
         openSheet(`
           <div class="sheet-header">
-            <div class="sheet-title">${st.icon} ${st.name}</div>
+            <div class="sheet-title">${station.icon} ${station.name}</div>
             <button class="close-btn" aria-label="Fechar">×</button>
           </div>
-          <p class="sheet-desc">${st.desc}</p>
-          ${st.bench || st.stage ? `
-            <button class="primary-sheet-btn" id="apply-village-action">
-              ${st.bench ? 'Instalar Banco' : `Abrir Estágio ${st.stage}`}
-            </button>` : `<p class="cozy-card" data-village-status="${key}"></p>`}
+          <p class="sheet-desc">${station.desc}</p>
+          ${action ? `
+            <button class="primary-sheet-btn" id="apply-village-action">${action}</button>`
+            : `<p class="cozy-card" data-village-status="${key}"></p>`}
         `);
-        if (st.bench || st.stage) {
+        if (action) {
           document.getElementById('apply-village-action').addEventListener('click', () => {
-            if (st.bench) {
-              window.ShopSim.buildBench(st.bench);
+            if (station.furniture) {
+              window.ShopSim.buildFurniture(station.furniture);
               el.hidden = true;
             } else {
-              setStage(st.stage);
+              setStage(station.stage);
             }
             closeSheet();
           });
@@ -1724,6 +1777,10 @@
           window.ShopSim.refreshStatus();
         }
       });
+    }
+
+    document.querySelectorAll('button.station-node, .patio-access, .expansion-lot').forEach((el) => {
+      bindStation(el, el.dataset.inspect || el.dataset.station);
     });
 
     // ========= 6. FOCO, PAUSA 5 MIN (RF01) & ALERTA 5s (RF04) =========
@@ -1929,7 +1986,7 @@
             <div class="sheet-title">🔨 Construir & Estágios</div>
             <button class="close-btn">×</button>
           </div>
-          <p class="sheet-desc">Escolha o estágio da vila. Para instalar um Banco extra, toque em um lote com o sinal de mais no mapa.</p>
+          <p class="sheet-desc">Escolha o estágio da vila. Os lotes marcados com + abrem novos lugares de atendimento no mapa.</p>
           <div class="pill-row">
             <button class="choice-chip ${currentStage === 1 ? 'selected' : ''}" data-st="1">Estágio 1</button>
             <button class="choice-chip ${currentStage === 2 ? 'selected' : ''}" data-st="2">Estágio 2</button>
@@ -2085,11 +2142,10 @@
     // ========= 8. SIMULAÇÃO VIVA DA VILA =========
     window.ShopSim = (() => {
       const npcLayer = document.getElementById('npc-layer');
-      const benchLayer = document.getElementById('world-benches');
+      const propLayer = document.getElementById('world-props');
       const fxLayer = document.getElementById('fx-layer');
       const shopSign = document.getElementById('shop-sign');
       const shopSignText = document.getElementById('shop-sign-text');
-      const benchSprite = document.getElementById('sprite-bench');
       const staffSprite = document.getElementById('sprite-npc-staff');
       const customerSprites = ['sprite-npc-c4', 'sprite-npc-c5'].map((id) => document.getElementById(id));
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2097,39 +2153,211 @@
         .map((node) => [node.dataset.station, node]));
 
       const NODES = {
-        entrance: { x: 430, y: 905 },
-        south: { x: 425, y: 800 },
-        junction: { x: 446, y: 654 },
-        patioEast: { x: 416, y: 755 },
-        patioFront: { x: 324, y: 788 },
-        patioWest: { x: 232, y: 748 },
-        gardenPath: { x: 328, y: 615 },
-        garden: { x: 256, y: 620 },
-        roasteryPath: { x: 354, y: 441 },
-        roastery: { x: 302, y: 406 },
-        home: { x: 568, y: 526 },
-        espresso: { x: 536, y: 519 },
-        upperPath: { x: 604, y: 454 },
-        bakery: { x: 733, y: 414 },
-        shade: { x: 476, y: 904 },
-        northPath: { x: 565, y: 308 },
-        northLot: { x: 513, y: 256 },
-        southLot: { x: 595, y: 748 }
+        entrance: { x: 505, y: 956 },
+        gate: { x: 497, y: 853 },
+        junction: { x: 490, y: 729 },
+        plaza: { x: 491, y: 610 },
+        espressoFront: { x: 485, y: 545 },
+        espresso: { x: 475, y: 518 },
+        home: { x: 536, y: 543 },
+        patioEast: { x: 376, y: 727 },
+        patioFront: { x: 282, y: 739 },
+        patioWest: { x: 204, y: 720 },
+        books: { x: 159, y: 679 },
+        gardenPath: { x: 354, y: 567 },
+        garden: { x: 256, y: 571 },
+        westLane: { x: 364, y: 477 },
+        roastery: { x: 288, y: 431 },
+        westHill: { x: 376, y: 362 },
+        upperPath: { x: 408, y: 289 },
+        northLot: { x: 519, y: 303 },
+        northTurn: { x: 613, y: 310 },
+        eastHill: { x: 635, y: 431 },
+        eastLane: { x: 605, y: 602 },
+        bakeryPath: { x: 673, y: 494 },
+        bakery: { x: 744, y: 474 },
+        counter: { x: 688, y: 641 },
+        sofaPath: { x: 787, y: 670 },
+        sofaWest: { x: 749, y: 615 },
+        sofaEast: { x: 826, y: 617 },
+        southLot: { x: 593, y: 753 },
+        shadeWalk: { x: 633, y: 829 },
+        shadeTurn: { x: 734, y: 904 },
+        shadeSeat: { x: 785, y: 869 }
       };
 
-      const graph = new Map(Object.keys(NODES).map((id) => [id, []]));
-      const connections = [
-        ['entrance', 'south'], ['south', 'junction'], ['south', 'patioEast'],
-        ['patioEast', 'junction'], ['patioEast', 'patioFront'], ['patioFront', 'patioWest'],
-        ['junction', 'gardenPath'], ['gardenPath', 'garden'], ['gardenPath', 'roasteryPath'],
-        ['roasteryPath', 'roastery'], ['roasteryPath', 'upperPath'],
-        ['junction', 'espresso'], ['espresso', 'home'], ['home', 'upperPath'],
-        ['upperPath', 'bakery'], ['upperPath', 'northPath'], ['northPath', 'northLot'],
-        ['junction', 'southLot'], ['south', 'shade']
+      // Os corredores desenhados no terreno também formam a malha de navegação.
+      const LANES = [
+        ['entrance', 'gate', 'junction', 'plaza', 'espressoFront', 'espresso'],
+        ['espressoFront', 'home'],
+        ['eastLane', 'plaza'],
+        ['junction', 'patioEast', 'patioFront', 'patioWest', 'books'],
+        ['plaza', 'gardenPath', 'garden'],
+        ['gardenPath', 'westLane', 'roastery'],
+        ['westLane', 'westHill', 'upperPath', 'northLot', 'northTurn', 'eastHill', 'bakeryPath', 'eastLane'],
+        ['bakeryPath', 'bakery'],
+        ['eastLane', 'counter'],
+        ['junction', 'southLot', 'shadeWalk', 'shadeTurn', 'shadeSeat'],
+        ['counter', 'sofaPath', 'sofaWest'],
+        ['sofaPath', 'sofaEast']
       ];
-      for (const [a, b] of connections) {
-        graph.get(a).push(b);
-        graph.get(b).push(a);
+
+      const graph = new Map(Object.keys(NODES).map((id) => [id, []]));
+      for (const lane of LANES) {
+        lane.slice(1).forEach((to, i) => {
+          const from = lane[i];
+          graph.get(from).push(to);
+          graph.get(to).push(from);
+        });
+      }
+
+      function paintGround() {
+        const ctx = document.getElementById('world-ground').getContext('2d');
+        ctx.clearRect(0, 0, 1000, 1000);
+        const paving = new Path2D();
+        const visibleLanes = LANES.filter((lane) => stage >= 3 || !lane.includes('sofaPath'));
+        for (const lane of visibleLanes) {
+          const [first, ...rest] = lane.map((id) => NODES[id]);
+          paving.moveTo(first.x, first.y);
+          for (const point of rest) paving.lineTo(point.x, point.y);
+        }
+
+        const pads = [
+          [480, 548, 102, 35, -.05], [263, 715, 137, 49, .02], [156, 658, 39, 26, -.2],
+          [663, 602, 64, 38, -.14],
+          [522, 271, 74, 41, .04], [593, 716, 67, 42, -.04],
+          [740, 849, 112, 48, -.03], [251, 533, 78, 36, -.15],
+          [271, 398, 91, 38, .06], [745, 439, 78, 32, -.05]
+        ];
+        if (stage >= 3) pads.push([786, 589, 69, 63, .11]);
+        ctx.fillStyle = '#a8966c43';
+        for (const [x, y, rx, ry, angle] of pads) {
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const [color, width] of [['#ad926454', 40], ['#cfb68d', 34], ['#e2c9a0', 28], ['#ebd5af91', 19]]) {
+          ctx.lineWidth = width;
+          ctx.strokeStyle = color;
+          ctx.stroke(paving);
+        }
+
+        // Pequenas pedras irregulares e grão sobre o caminho de terra batida.
+        const pathTexture = document.createElement('canvas');
+        pathTexture.width = pathTexture.height = 1000;
+        const flecks = pathTexture.getContext('2d');
+        let seed = 47;
+        function random() {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        }
+        for (let i = 0; i < 14000; i++) {
+          flecks.fillStyle = i % 3 ? '#95704434' : '#fff2cb9a';
+          const x = random() * 1000;
+          const y = random() * 1000;
+          const size = 0.5 + random() * 1.6;
+          flecks.fillRect(x, y, size, size / 2);
+        }
+        flecks.globalCompositeOperation = 'destination-in';
+        flecks.lineCap = flecks.lineJoin = 'round';
+        flecks.lineWidth = 31;
+        flecks.stroke(paving);
+        ctx.drawImage(pathTexture, 0, 0);
+
+        for (const lane of visibleLanes) {
+          lane.slice(1).forEach((id, i) => {
+            const a = NODES[lane[i]];
+            const b = NODES[id];
+            const steps = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 24);
+            for (let step = 1; step <= steps; step++) {
+              const t = step / (steps + 1);
+              const x = a.x + (b.x - a.x) * t + (random() - .5) * 21;
+              const y = a.y + (b.y - a.y) * t + (random() - .5) * 15;
+              ctx.beginPath();
+              ctx.ellipse(x, y, 2 + random() * 4, 1 + random() * 2.2, random() - .5, 0, Math.PI * 2);
+              ctx.fillStyle = step % 3 ? '#bb9d74b8' : '#f5e4c4';
+              ctx.fill();
+            }
+          });
+        }
+      }
+
+      const MODELS = {
+        chair: { name: 'Cadeira de madeira', asset: 'reading_bench.png' },
+        armchair: { name: 'Poltrona', asset: 'armchair.webp' },
+        stool: { name: 'Banqueta', asset: 'stool.webp' },
+        sofa: { name: 'Sofá de jardim', asset: 'banquette.webp' },
+        bench: { name: 'Banco à sombra', asset: 'garden-bench.webp' }
+      };
+
+      const FURNITURE = [
+        { id: 'patio-cadeira', model: 'chair', area: 'patio', x: 207, y: 670, width: 45,
+          spots: [{ access: 'patioWest', x: 214, y: 665, serve: [230, 699], item: [242, 628] }] },
+        { id: 'patio-poltrona', model: 'armchair', area: 'patio', x: 357, y: 691, width: 59, face: 'left',
+          spots: [{ access: 'patioEast', x: 349, y: 684, serve: [334, 716], item: [326, 645] }] },
+        { id: 'bistro', model: 'stool', area: 'espresso', x: 687, y: 605, width: 36, face: 'left', minStage: 2,
+          table: [646, 618, 59],
+          spots: [{ access: 'counter', x: 683, y: 585, serve: [660, 639], item: [653, 578] }] },
+        { id: 'confeitaria-sofa', model: 'sofa', area: 'confeitaria', x: 786, y: 557, width: 121, minStage: 3,
+          table: [785, 606, 65],
+          spots: [
+            { access: 'sofaWest', x: 752, y: 550, serve: [742, 583], item: [772, 567] },
+            { access: 'sofaEast', x: 818, y: 550, face: 'left', serve: [831, 583], item: [797, 567] }
+          ] },
+        { id: 'sombra-banco', model: 'bench', area: 'sombra', role: 'rest', x: 779, y: 849, width: 118,
+          spots: [
+            { access: 'shadeSeat', x: 754, y: 845 },
+            { access: 'shadeSeat', x: 805, y: 845, face: 'left' }
+          ] },
+        { id: 'mirante', model: 'armchair', area: 'mirante', x: 503, y: 269, width: 58, buildable: true,
+          table: [563, 287, 54],
+          spots: [{ access: 'northLot', x: 510, y: 261, serve: [539, 309], item: [557, 251] }] },
+        { id: 'jardim', model: 'stool', area: 'jardim', x: 564, y: 724, width: 38, buildable: true,
+          table: [610, 729, 54],
+          spots: [{ access: 'southLot', x: 571, y: 706, serve: [575, 750], item: [601, 691] }] }
+      ];
+
+      const AREA_NAMES = {
+        patio: STATIONS.patio.name, espresso: 'Praça do Pavilhão', confeitaria: STATIONS.confeitaria.name,
+        sombra: STATIONS.sombra.name, mirante: STATIONS.lote_norte.name, jardim: STATIONS.lote_sul.name
+      };
+
+      function createProp(asset, x, y, width, interactive = false) {
+        const element = document.createElement(interactive ? 'button' : 'div');
+        if (interactive) element.type = 'button';
+        element.className = 'world-prop';
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+        element.style.width = `${width}px`;
+        element.style.zIndex = depth(y);
+        const image = new Image();
+        image.src = `./assets/${asset}`;
+        image.alt = '';
+        image.draggable = false;
+        element.appendChild(image);
+        propLayer.appendChild(element);
+        return element;
+      }
+
+      function createScenery() {
+        paintGround();
+        bindStation(createProp('book-nook.webp', 133, 668, 72, true), 'livros');
+        const planters = [
+          [155, 751, 53], [412, 680, 53], [581, 574, 51], [862, 584, 59],
+          [470, 287, 53], [638, 713, 51], [836, 888, 62], [456, 905, 54], [549, 907, 54]
+        ];
+        for (const planter of planters) {
+          createProp('lantern-planter.webp', ...planter).classList.add('world-lantern');
+        }
+        for (const [x, y, delay] of [[212, 588, 0], [635, 396, -3], [731, 768, -5], [397, 799, -2]]) {
+          const mote = document.createElement('span');
+          mote.className = 'world-mote';
+          mote.style.cssText = `left:${x}px;top:${y}px;animation-delay:${delay}s;z-index:${depth(y)}`;
+          propLayer.appendChild(mote);
+        }
       }
 
       const SIT_TRANSITION_SECONDS = 0.22;
@@ -2148,120 +2376,134 @@
       const customers = [];
       let staff = null;
       let spawnTimer = 1;
+      let visitorTimer = 1.8;
       let rafId = null;
       let lastTs = 0;
       let nextId = 1;
       let supply = { raw: 0, roasted: 0 };
-      let totals = { horta: 0, torrefacao: 0, espresso: 0, confeitaria: 0, patio: 0, sombra: 0 };
+      let totals = resetTotals();
       let activeStation = null;
 
-      function depth(y) {
-        return Math.max(26, Math.round(y / 18));
+      function resetTotals() {
+        return { horta: 0, torrefacao: 0, espresso: 0, confeitaria: 0, patio: 0, sombra: 0, livros: 0 };
       }
 
-      class Banco {
-        constructor({ id, x, y, face, access, minStage = 1, lot }) {
-          this.id = id;
-          this.face = face;
-          this.access = access;
-          this.minStage = minStage;
-          this.lot = lot;
-          this.installed = !lot;
-          this.owner = null;
-          this.seated = false;
-          const direction = face === 'left' ? -1 : 1;
-          this.seat = { x: x + 8 * direction, y: y - 7 };
-          this.service = { x: x + 27 * direction, y: y + 13 };
+      function depth(y) {
+        return Math.max(24, Math.round(y / 18) + 1);
+      }
 
-          const element = document.createElement('button');
-          element.type = 'button';
-          element.className = 'world-bench';
-          element.dataset.bench = id;
-          element.dataset.facing = face;
-          element.style.left = `${x}px`;
-          element.style.top = `${y}px`;
-          element.style.zIndex = depth(this.seat.y) - 1;
-          const sprite = benchSprite.cloneNode();
-          sprite.removeAttribute('id');
-          element.appendChild(sprite);
-          element.addEventListener('click', (event) => {
-            if (event.detail && dragMoved) return;
-            openSheet(`
-              <div class="sheet-header">
-                <div class="sheet-title">Banco · ${this.lot || 'Pátio de Leitura'}</div>
-                <button class="close-btn" aria-label="Fechar">×</button>
-              </div>
-              <p class="cozy-card" data-village-status="${this.id}"></p>
-            `);
-            refreshStatus();
-          });
-          this.element = element;
-          benchLayer.appendChild(element);
-          this.sync();
+      function summarizeSeats(seats) {
+        const free = seats.filter((seat) => seat.owner === null).length;
+        if (seats.length === 1) return seats[0].status;
+        return `${free} de ${seats.length} lugares livres`;
+      }
+
+      class Seat {
+        constructor(furniture, config, number) {
+          Object.assign(this, config);
+          this.furniture = furniture;
+          this.id = `${furniture.id}-${number}`;
+          this.face = config.face ?? furniture.face ?? 'right';
+          this.owner = null;
+          this.activity = '';
         }
 
-        get available() { return this.installed && stage >= this.minStage; }
-
         get status() {
-          if (this.seated) return 'Ocupado';
-          return this.owner === null ? 'Livre' : 'Reservado';
+          return this.owner === null ? 'Livre' : (this.activity || 'Reservado');
         }
 
         reserve(customerId) {
-          if (!this.available || this.owner !== null) return false;
+          if (!this.furniture.available || this.owner !== null) return false;
           this.owner = customerId;
-          this.sync();
+          this.furniture.sync();
           return true;
         }
 
-        sit(customerId) {
-          if (this.owner !== customerId || !this.available) return false;
-          this.seated = true;
-          this.sync();
-          return true;
+        setActivity(customerId, activity) {
+          if (this.owner !== customerId) return;
+          this.activity = activity;
+          this.furniture.sync();
         }
 
         release(customerId) {
           if (this.owner !== customerId) return;
           this.owner = null;
-          this.seated = false;
-          this.sync();
+          this.activity = '';
+          this.furniture.sync();
+        }
+      }
+
+      class Furniture {
+        constructor(config) {
+          Object.assign(this, config);
+          this.installed = !config.buildable;
+          this.role = config.role ?? 'service';
+          const model = MODELS[this.model];
+          this.name = model.name;
+          this.seats = config.spots.map((spot, i) => new Seat(this, spot, i + 1));
+          this.element = createProp(model.asset, this.x, this.y, this.width, true);
+          this.element.dataset.furniture = this.id;
+          this.element.dataset.facing = this.face || 'right';
+          this.element.style.zIndex = depth(this.y) - 1;
+          this.element.addEventListener('click', (event) => this.inspect(event));
+          if (config.table) {
+            this.table = createProp('bistro-table.webp', ...config.table, true);
+            this.table.dataset.table = this.id;
+            this.table.addEventListener('click', (event) => this.inspect(event));
+          }
+        }
+
+        get available() {
+          return this.installed && stage >= (this.minStage ?? 1);
+        }
+
+        inspect(event) {
+          if (event.detail && dragMoved) return;
+          openSheet(`
+            <div class="sheet-header">
+              <div class="sheet-title">${this.name} · ${AREA_NAMES[this.area]}</div>
+              <button class="close-btn" aria-label="Fechar">×</button>
+            </div>
+            <p class="cozy-card" data-village-status="${this.id}"></p>
+          `);
+          refreshStatus();
         }
 
         sync() {
-          this.element.hidden = !this.available && this.owner === null;
-          this.element.dataset.status = this.status;
-          this.element.dataset.owner = this.owner ?? '';
-          this.element.setAttribute('aria-label', `Banco · ${this.lot || 'Pátio de Leitura'} · ${this.status}`);
+          const occupied = this.seats.filter((seat) => seat.owner !== null).length;
+          const hidden = !this.available && occupied === 0;
+          this.element.hidden = hidden;
+          this.element.dataset.occupied = occupied;
+          this.element.setAttribute('aria-label', `${this.name} · ${AREA_NAMES[this.area]} · ${summarizeSeats(this.seats)}`);
+          if (this.table) {
+            this.table.hidden = hidden;
+            this.table.setAttribute('aria-label', `Mesa · ${AREA_NAMES[this.area]} · ${summarizeSeats(this.seats)}`);
+          }
           refreshStatus();
         }
       }
 
-      const benches = new Map();
-      for (const config of [
-        { id: 'patio-oeste', x: 251, y: 733, face: 'right', access: 'patioWest' },
-        { id: 'patio-leste', x: 388, y: 740, face: 'left', access: 'patioEast' },
-        { id: 'patio-central', x: 308, y: 764, face: 'left', access: 'patioFront', minStage: 2 },
-        { id: 'patio-jardim', x: 353, y: 772, face: 'right', access: 'patioFront', minStage: 3 },
-        { id: 'norte', x: 507, y: 257, face: 'right', access: 'northLot', lot: 'Lote Norte' },
-        { id: 'sul', x: 620, y: 747, face: 'left', access: 'southLot', lot: 'Lote Sul' }
-      ]) {
-        benches.set(config.id, new Banco(config));
-      }
+      createScenery();
+      const furniture = new Map(FURNITURE.map((config) => [config.id, new Furniture(config)]));
+      const seats = [...furniture.values()].flatMap((piece) => piece.seats);
+      furniture.forEach((piece) => piece.sync());
 
       function refreshStatus() {
         const status = backdrop.classList.contains('open') && sheetContent.querySelector('[data-village-status]');
         if (!status) return;
         const key = status.dataset.villageStatus;
-        const bench = benches.get(key);
-        if (bench) {
-          status.textContent = bench.status;
+        const piece = furniture.get(key);
+        if (piece) {
+          status.textContent = summarizeSeats(piece.seats);
+          if (piece.seats.length > 1) {
+            status.textContent += ` · ${piece.seats.map((seat) => seat.status).join(' / ')}`;
+          }
           return;
         }
-        if (key === 'patio') {
-          const active = [...benches.values()].filter((seat) => !seat.lot && seat.available);
-          const free = active.filter((seat) => seat.owner === null).length;
-          status.textContent = `${free} de ${active.length} Bancos livres · ${totals.patio} pedidos entregues no Pátio`;
+        if (key === 'patio' || key === 'sombra') {
+          const places = seats.filter((seat) => seat.furniture.area === key && seat.furniture.available);
+          const visits = key === 'patio' ? 'pedidos entregues no Pátio' : 'visitas à sombra';
+          status.textContent = `${summarizeSeats(places)} · ${totals[key]} ${visits}`;
           return;
         }
         const counts = {
@@ -2269,15 +2511,15 @@
           torrefacao: `${totals.torrefacao} lotes torrados · ${supply.roasted} porções torradas em estoque`,
           espresso: `${totals.espresso} cafés preparados`,
           confeitaria: `${totals.confeitaria} croissants separados`,
-          sombra: `${totals.sombra} visitas à sombra nesta sessão`
+          livros: `${totals.livros} livros escolhidos na estante`
         };
         status.textContent = activeStation === key ? `${TASKS[key].activity} · ${counts[key]}` : counts[key];
       }
 
-      function buildBench(id) {
-        const bench = benches.get(id);
-        bench.installed = true;
-        bench.sync();
+      function buildFurniture(id) {
+        const piece = furniture.get(id);
+        piece.installed = true;
+        piece.sync();
       }
 
       function setActiveStation(key) {
@@ -2332,10 +2574,11 @@
           <div class="npc-body">
             <canvas class="npc-img npc-sprite-sheet" width="152" height="256" aria-hidden="true"></canvas>
             <div class="npc-tray"></div>
+            <span class="npc-hand-item" aria-hidden="true"></span>
           </div>
         `;
         const context = el.querySelector('.npc-sprite-sheet').getContext('2d');
-        const dom = { el, source, context, frame: -1, walkTime: 0, bubble: el.querySelector('.npc-bubble'), tray: el.querySelector('.npc-tray') };
+        const dom = { el, source, context, frame: -1, walkTime: 0, bubble: el.querySelector('.npc-bubble'), tray: el.querySelector('.npc-tray'), hand: el.querySelector('.npc-hand-item') };
         renderSprite(dom, 0, 0, 4);
         npcLayer.appendChild(el);
         requestAnimationFrame(() => { el.style.opacity = '1'; });
@@ -2413,96 +2656,205 @@
         return ['espresso', 'coado', 'croissant'];
       }
 
-      function spawnCustomer() {
-        const free = [...benches.values()].filter((bench) => bench.available && bench.owner === null);
+      function spawnVisitor(role) {
+        const free = seats.filter((seat) => seat.furniture.role === role && seat.furniture.available && seat.owner === null);
         const readySprites = customerSprites.filter(spriteReady);
-        if (!staff || free.length === 0 || readySprites.length === 0) return;
+        if (free.length === 0 || readySprites.length === 0) return;
 
-        const bench = free[Math.floor(Math.random() * free.length)];
+        const seat = free[Math.floor(Math.random() * free.length)];
         const id = nextId++;
-        if (!bench.reserve(id)) return;
+        if (!seat.reserve(id)) return;
+
         const dom = createEntityDom(readySprites[(id - 1) % readySprites.length]);
         dom.el.dataset.customer = id;
-        dom.el.dataset.bench = bench.id;
+        const ambient = role === 'rest';
         const menu = getMenu();
+        if (seat.furniture.area === 'confeitaria') menu.push('croissant');
         const customer = {
-          id, dom, bench, ...NODES.entrance, speed: 75 + Math.random() * 13,
-          state: 'APPROACHING', timer: 0, item: menu[Math.floor(Math.random() * menu.length)],
-          path: [...findPath('entrance', bench.access), bench.seat]
+          id, dom, ambient, seat, ...NODES.entrance, speed: 82 + Math.random() * 14,
+          state: ambient ? 'WALKING_TO_BOOKS' : 'APPROACHING',
+          timer: 0, transition: 0, departing: null, item: menu[Math.floor(Math.random() * menu.length)],
+          path: ambient ? findPath('entrance', 'books') : routeToSeat('entrance', seat)
         };
+        dom.el.dataset.seat = seat.id;
+        dom.el.dataset.visit = role;
         customers.push(customer);
         positionEntity(customer);
       }
 
-      function releaseBench(customer) {
-        customer.bench.release(customer.id);
-        delete customer.dom.el.dataset.bench;
+      function routeToSeat(start, seat) {
+        return [...findPath(start, seat.access), { x: seat.x, y: seat.y }];
       }
 
-      function sendCustomerOut(customer, { interrupted = false, visitShade = false } = {}) {
-        if (customer.state === 'LEAVING') return;
-        const { dom, bench } = customer;
-        const rising = bench.seated && bench.owner === customer.id;
-        const destination = visitShade ? 'shade' : 'entrance';
+      function setHand(dom, item) {
+        if (dom.hand.textContent !== item) dom.hand.textContent = item;
+      }
+
+      function clearMeal(customer) {
+        customer.meal?.remove();
+        customer.meal = null;
+        setHand(customer.dom, '');
+      }
+
+      function startMeal(customer) {
+        const { item, dom, seat } = customer;
+        const [x, y] = seat.item;
+        const meal = document.createElement('span');
+        meal.className = 'world-item';
+        meal.setAttribute('aria-hidden', 'true');
+        meal.textContent = item === 'croissant' ? '🥐' : '☕';
+        meal.style.cssText = `left:${x}px;top:${y}px;z-index:${depth(y + 80)}`;
+        propLayer.appendChild(meal);
+        customer.meal = meal;
+        customer.state = 'CONSUMING';
+        customer.timer = 5 + Math.random() * 2;
+        seat.setActivity(customer.id, item === 'croissant' ? 'Comendo croissant' : 'Tomando café');
+        setBubble(dom, '');
+      }
+
+      function sendCustomerOn(customer, nextSeat = null, destination = 'entrance', interrupted = false) {
+        const { dom, seat, departing } = customer;
+        clearMeal(customer);
+
+        const rising = dom.el.classList.contains('seated') || customer.state === 'SITTING_DOWN';
+        if (rising) {
+          customer.departing = seat;
+          customer.transition = SIT_TRANSITION_SECONDS;
+          seat.setActivity(customer.id, 'Levantando');
+        } else {
+          seat?.release(customer.id);
+        }
+
+        customer.seat = nextSeat;
+        if (nextSeat) dom.el.dataset.seat = nextSeat.id;
+        else delete dom.el.dataset.seat;
+
         dom.el.classList.remove('seated', 'walking');
-        dom.el.classList.toggle('sitting-down', rising);
-        customer.state = visitShade ? 'WALKING_TO_SHADE' : 'LEAVING';
-        customer.timer = rising ? SIT_TRANSITION_SECONDS : 0;
-        customer.path = rising
-          ? [NODES[bench.access], ...findPath(bench.access, destination)]
-          : routeFrom(customer, destination);
-        if (!rising) releaseBench(customer);
+        dom.el.classList.toggle('sitting-down', customer.transition > 0);
+        const end = nextSeat && destination !== 'books' ? nextSeat.access : destination;
+        const exitFrom = (rising ? seat : departing)?.access;
+        customer.path = exitFrom ? [NODES[exitFrom], ...findPath(exitFrom, end)] : routeFrom(customer, end);
+        if (nextSeat && destination !== 'books') customer.path.push({ x: nextSeat.x, y: nextSeat.y });
+        customer.state = nextSeat ? (destination === 'books' ? 'WALKING_TO_BOOKS' : 'WALKING_TO_REST') : 'LEAVING';
         setBubble(dom, interrupted ? '…' : '');
+      }
+
+      function startRest(customer) {
+        if (shopState === 'INTERRUPTED' || shopState === 'CLOSED') {
+          sendCustomerOn(customer);
+          return;
+        }
+        const choices = seats.filter((seat) => seat.furniture.role === 'rest' && seat.owner === null);
+        const rest = choices[Math.floor(Math.random() * choices.length)];
+        if (!rest?.reserve(customer.id)) {
+          sendCustomerOn(customer);
+          return;
+        }
+        const stopForBook = !customers.some((c) => c.state === 'WALKING_TO_BOOKS' || c.state === 'BROWSING');
+        sendCustomerOn(customer, rest, stopForBook && Math.random() < 0.55 ? 'books' : rest.access);
+      }
+
+      function sitDown(customer) {
+        const { seat, dom } = customer;
+        if (!seat.furniture.available || seat.owner !== customer.id) {
+          sendCustomerOn(customer);
+          return;
+        }
+        customer.state = 'SITTING_DOWN';
+        customer.timer = SIT_TRANSITION_SECONDS;
+        seat.setActivity(customer.id, 'Sentando');
+        dom.el.classList.toggle('flip', seat.face === 'left');
+        dom.el.classList.add('sitting-down');
+      }
+
+      function updateCustomer(c, dt) {
+        const { dom } = c;
+        if (c.transition > 0) {
+          c.transition = Math.max(0, c.transition - dt);
+          if (c.transition > 0) return;
+          dom.el.classList.remove('sitting-down');
+          c.departing.release(c.id);
+          c.departing = null;
+        }
+
+        switch (c.state) {
+          case 'APPROACHING':
+          case 'WALKING_TO_REST':
+            if (moveAlongPath(c, dt)) sitDown(c);
+            break;
+          case 'WALKING_TO_BOOKS':
+            if (moveAlongPath(c, dt)) {
+              c.state = 'BROWSING';
+              c.timer = 2.8;
+              dom.el.classList.add('flip');
+              setBubble(dom, '📚');
+            }
+            break;
+          case 'BROWSING':
+            if ((c.timer -= dt) <= 0) {
+              c.reading = true;
+              totals.livros++;
+              refreshStatus();
+              setBubble(dom, '');
+              setHand(dom, '📕');
+              c.path = routeToSeat('books', c.seat);
+              c.state = 'WALKING_TO_REST';
+            }
+            break;
+          case 'SITTING_DOWN':
+            if ((c.timer -= dt) > 0) break;
+            dom.el.classList.replace('sitting-down', 'seated');
+            if (c.seat.furniture.role === 'rest') {
+              c.state = 'RESTING';
+              c.timer = c.reading ? 8 : 4.5;
+              totals.sombra++;
+              c.seat.setActivity(c.id, c.reading ? 'Lendo' : 'Descansando');
+              setHand(dom, c.reading ? '📖' : '');
+            } else {
+              c.state = 'READING_MENU';
+              c.timer = 1.6 + Math.random() * 0.8;
+              c.seat.setActivity(c.id, 'Lendo o cardápio');
+              setBubble(dom, '📋');
+            }
+            break;
+          case 'READING_MENU':
+            if ((c.timer -= dt) <= 0) {
+              c.state = 'ORDERING';
+              c.seat.setActivity(c.id, 'Fazendo o pedido');
+              setBubble(dom, ORDER_ICONS[c.item]);
+            }
+            break;
+          case 'CONSUMING':
+            c.timer -= dt;
+            if (c.timer <= 0) {
+              spawnRewardFx(c.x, c.y);
+              playCozyChime(698.46);
+              startRest(c);
+            } else {
+              const tasting = c.timer % 2.1 < 0.65;
+              c.meal.hidden = tasting;
+              setHand(dom, tasting ? c.meal.textContent : '');
+            }
+            break;
+          case 'RESTING':
+            if ((c.timer -= dt) <= 0) sendCustomerOn(c);
+            break;
+          case 'LEAVING':
+            if (moveAlongPath(c, dt)) return false;
+            break;
+        }
       }
 
       function updateCustomers(dt) {
         for (let i = customers.length - 1; i >= 0; i--) {
           const c = customers[i];
-          if (c.state === 'APPROACHING' && moveAlongPath(c, dt)) {
-            if (!c.bench.sit(c.id)) {
-              sendCustomerOut(c);
-              continue;
-            }
-            c.state = 'SITTING_DOWN';
-            c.timer = SIT_TRANSITION_SECONDS;
-            c.dom.el.classList.toggle('flip', c.bench.face === 'left');
-            c.dom.el.classList.add('sitting-down');
-          } else if (c.state === 'SITTING_DOWN' && (c.timer -= dt) <= 0) {
-            c.dom.el.classList.replace('sitting-down', 'seated');
-            c.state = 'READING_MENU';
-            c.timer = 1.6 + Math.random() * 0.8;
-            setBubble(c.dom, '📖');
-          } else if (c.state === 'READING_MENU' && (c.timer -= dt) <= 0) {
-            c.state = 'ORDERING';
-            setBubble(c.dom, ORDER_ICONS[c.item]);
-          } else if (c.state === 'CONSUMING' && (c.timer -= dt) <= 0) {
-            spawnRewardFx(c.x, c.y);
-            playCozyChime(698.46);
-            sendCustomerOut(c, { visitShade: true });
-          } else if (c.state === 'RESTING' && (c.timer -= dt) <= 0) {
-            sendCustomerOut(c);
-          } else if (c.state === 'LEAVING' || c.state === 'WALKING_TO_SHADE') {
-            if (c.timer > 0) {
-              c.timer -= dt;
-              if (c.timer <= 0) {
-                c.dom.el.classList.remove('sitting-down');
-                releaseBench(c);
-              }
-            }
-            if (c.timer <= 0 && moveAlongPath(c, dt)) {
-              if (c.state === 'WALKING_TO_SHADE') {
-                c.state = 'RESTING';
-                c.timer = 1.6;
-                totals.sombra++;
-                refreshStatus();
-                setBubble(c.dom, '🌿');
-              } else {
-                c.dom.el.remove();
-                customers.splice(i, 1);
-              }
-            }
+          if (updateCustomer(c, dt) === false) {
+            c.dom.el.remove();
+            customers.splice(i, 1);
+            continue;
           }
           const classes = c.dom.el.classList;
+          if (c.dom.el.dataset.state !== c.state) c.dom.el.dataset.state = c.state;
           const pose = classes.contains('seated') ? 5 : classes.contains('sitting-down') ? 4 : 0;
           renderSprite(c.dom, dt, pose, 4);
         }
@@ -2512,6 +2864,11 @@
         staff.state = state;
         staff.path = routeFrom(staff, point);
         if (finalPoint) staff.path.push(finalPoint);
+      }
+
+      function moveStaffToSeat(seat, state) {
+        const [x, y] = seat.serve;
+        moveStaffTo(seat.access, state, { x, y });
       }
 
       function returnStaff() {
@@ -2548,9 +2905,9 @@
         setBubble(staff.dom, '');
 
         if (task === 'espresso' || task === 'confeitaria') {
-          const { bench, item } = staff.customer;
+          const { seat, item } = staff.customer;
           setTray(staff.dom, ORDER_ICONS[item]);
-          moveStaffTo(bench.access, 'DELIVERING', bench.service);
+          moveStaffToSeat(seat, 'DELIVERING');
         } else {
           sendStaffToNextTask();
         }
@@ -2565,13 +2922,13 @@
             const next = customers.find((customer) => customer.state === 'ORDERING');
             if (next) {
               staff.customer = next;
-              moveStaffTo(next.bench.access, 'WALKING_TO_ATTEND', next.bench.service);
+              moveStaffToSeat(next.seat, 'WALKING_TO_ATTEND');
             }
             break;
           }
           case 'WALKING_TO_ATTEND':
             if (moveAlongPath(staff, dt)) {
-              staff.dom.el.classList.toggle('flip', c.bench.face === 'right');
+              staff.dom.el.classList.toggle('flip', c.seat.face === 'right');
               staff.state = 'ATTENDING';
               staff.timer = 0.85;
               setBubble(staff.dom, '📝');
@@ -2581,6 +2938,7 @@
             if ((staff.timer -= dt) <= 0) {
               setBubble(staff.dom, '');
               c.state = 'WAITING_DELIVERY';
+              c.seat.setActivity(c.id, 'Aguardando o pedido');
               sendStaffToNextTask();
             }
             break;
@@ -2599,11 +2957,8 @@
             break;
           case 'DELIVERING':
             if (moveAlongPath(staff, dt)) {
-              if (!c.bench.lot) totals.patio++;
-              refreshStatus();
-              c.state = 'CONSUMING';
-              c.timer = 5 + Math.random() * 2;
-              setBubble(c.dom, `${ORDER_ICONS[c.item]}✨`);
+              if (c.seat.furniture.area === 'patio') totals.patio++;
+              startMeal(c);
               returnStaff();
             }
             break;
@@ -2639,22 +2994,30 @@
           spawnTimer -= dt;
           if (spawnTimer <= 0) {
             ensureStaff();
-            spawnCustomer();
+            if (staff) spawnVisitor('service');
             spawnTimer = 3.4 + Math.random() * 2.2;
+          }
+        } else if (shopState !== 'INTERRUPTED' && !customers.some((c) => c.ambient)) {
+          visitorTimer -= dt;
+          if (visitorTimer <= 0) {
+            spawnVisitor('rest');
+            visitorTimer = 4 + Math.random() * 4;
           }
         }
 
         updateCustomers(dt);
         if (staff) updateStaff(dt);
 
-        if (shopState !== 'OPEN_FOCUSING' && customers.length === 0) {
-          if (shopState === 'INTERRUPTED') shopState = 'CLOSED';
-          staff?.dom.el.remove();
-          staff = null;
-          setActiveStation(null);
-          updateSign();
-          rafId = null;
-          return;
+        if (shopState !== 'OPEN_FOCUSING' && !customers.some((c) => !c.ambient)) {
+          if (shopState === 'INTERRUPTED') {
+            shopState = 'CLOSED';
+            updateSign();
+          }
+          if (staff) {
+            staff.dom.el.remove();
+            staff = null;
+            setActiveStation(null);
+          }
         }
 
         rafId = requestAnimationFrame(loop);
@@ -2670,7 +3033,7 @@
         if (document.hidden) {
           cancelAnimationFrame(rafId);
           rafId = null;
-        } else if (shopState === 'OPEN_FOCUSING' || staff || customers.length > 0) {
+        } else {
           startLoop();
         }
       });
@@ -2682,12 +3045,14 @@
         if (nextState === 'OPEN_FOCUSING') {
           if (previouslyClosed) {
             supply = { raw: 0, roasted: 0 };
-            totals = { horta: 0, torrefacao: 0, espresso: 0, confeitaria: 0, patio: 0, sombra: 0 };
+            totals = resetTotals();
           }
           ensureStaff();
           spawnTimer = 0.8;
         } else if (nextState === 'INTERRUPTED' || nextState === 'CLOSED') {
-          customers.forEach((c) => sendCustomerOut(c, { interrupted: nextState === 'INTERRUPTED' }));
+          customers.filter((c) => !c.ambient && c.state !== 'LEAVING').forEach((c) => {
+            sendCustomerOn(c, null, 'entrance', nextState === 'INTERRUPTED');
+          });
           if (staff) returnStaff();
         }
         refreshStatus();
@@ -2696,11 +3061,12 @@
 
       function onStageChange(newStage) {
         stage = newStage;
+        paintGround();
         const menu = getMenu();
         for (const c of customers) {
-          if (c.bench.owner !== c.id || c.state === 'LEAVING' || c.state === 'CONSUMING') continue;
-          if (!c.bench.available) {
-            sendCustomerOut(c);
+          if (c.seat?.furniture.role !== 'service' || c.state === 'CONSUMING') continue;
+          if (!c.seat.furniture.available) {
+            sendCustomerOn(c);
           } else if (!menu.includes(c.item) && !(staff?.customer === c && staff.state === 'DELIVERING')) {
             c.item = 'espresso';
             if (c.state === 'ORDERING' || c.state === 'WAITING_DELIVERY') setBubble(c.dom, ORDER_ICONS[c.item]);
@@ -2717,12 +3083,13 @@
           setBubble(staff.dom, '');
           sendStaffToNextTask();
         }
-        benches.forEach((bench) => bench.sync());
+        furniture.forEach((piece) => piece.sync());
         refreshStatus();
       }
 
       updateSign();
-      return { setState, onStageChange, buildBench, refreshStatus };
+      startLoop();
+      return { setState, onStageChange, buildFurniture, refreshStatus };
     })();
   </script>
 </body>
